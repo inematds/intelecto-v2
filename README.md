@@ -104,6 +104,16 @@ Medido aqui em 14/11/2026, na mesma máquina e com as mesmas 8 tarefas:
 
 Moral: o número só vale com a máquina livre, e o modelo pequeno foi bem em tarefa curta. Meça o seu antes de escolher.
 
+## Plugins (v2.3)
+
+Ferramentas novas podem vir de outro pacote, sem mexer no código do INTELECTO. O pacote declara o entry point
+`intelecto.plugins` e você liga pelo nome: `"plugins": ["painel"]` no `~/.intelecto2/config.json` ou
+`INTELECTO_PLUGINS=painel`. Plugin que não está ligado não carrega; plugin que quebra vira aviso e o assistente
+sobe igual; e um plugin **nunca** substitui uma ferramenta de fábrica (o `rodar_comando` e a trava continuam os mesmos).
+
+Primeiro plugin: [painel-jarvis](https://github.com/inematds/painel-jarvis) — "o que falhou hoje?" responde com o
+estado real da máquina, dos serviços, das rotinas e dos sites (`pip install git+https://github.com/inematds/painel-jarvis`).
+
 ## O processo, do início ao fim
 
 | # | Passo | Comando | Quem |
@@ -118,10 +128,11 @@ Moral: o número só vale com a máquina livre, e o modelo pequeno foi bem em ta
 | 8 | Telegram (opcional) | @BotFather → `python3 -m intelecto cofre guardar telegram` → `/id` no bot → seu id no `configurar` → `python3 -m intelecto telegram` | você |
 | 9 | Ligar sozinho (opcional) | `servico/intelecto-telegram.service` (Linux) ou `servico/club.inema.intelecto.plist` (macOS) | ⚙️ serviço |
 | 10 | Rodar comandos na caixa (opcional) | `configurar` → executor `caixa` (precisa de Docker) | você |
-| 11 | Provar que está tudo certo | `python3 -m pytest -q` → `113 passed` | ⚙️ testes |
+| 11 | Provar que está tudo certo | `python3 -m pytest -q` → `116 passed` | ⚙️ testes |
 | 12 | Proteger o projeto com a caixa-do-agente | ver [Como a caixa-do-agente melhora o seu projeto](#como-a-caixa-do-agente-melhora-o-seu-projeto) | você |
 | 13 | Ver os recursos avançados | `python3 -m intelecto avancado` | ⚙️ script |
 | 13b | Medir o seu assistente (e comparar cérebros) | `python3 -m intelecto avaliar` → `--comparar` | ⚙️ script |
+| 13c | Ligar um plugin (ex.: painel da máquina) | `pip install git+https://github.com/inematds/painel-jarvis` → `INTELECTO_PLUGINS=painel python3 -m intelecto` | você |
 | 14 | Ir além: escolher ingredientes e gerar o `meu-assistente.md` | [mercearia](https://inematds.github.io/intelecto-v2/guia/mercearia/) ou `exemplos/*.md` → entregar ao Claude Code/Codex na pasta | você + 🤖 agente |
 
 ## Comandos
@@ -172,6 +183,7 @@ dentro da caixa é pulado) e `0 arquivo(s) mudaram`. Os números do auditor est�
 
 ## Versões
 
+- **v2.3**: plugins pelo entry point `intelecto.plugins` (só os que você liga; nunca substituem ferramenta de fábrica). Primeiro: [painel-jarvis](https://github.com/inematds/painel-jarvis).
 - **v2.2**: medição (`python3 -m intelecto avaliar`): acerto, tempo, rodadas e tokens por cérebro, com `--comparar`.
 - **v2.1**: recursos avançados em `intelecto/avancado/` ([docs/RECURSOS-AVANCADOS.md](docs/RECURSOS-AVANCADOS.md)).
 - **v2 (este repo)**: código completo e testado, sem dependências, Linux e macOS, caixa por comando.

@@ -32,6 +32,7 @@ class Config:
     max_rodadas: int = 5
     tempo_comando: int = 60
     temperatura: float = 0.4
+    plugins: list = field(default_factory=list)  # ex.: ["painel"] (pacotes com entry point intelecto.plugins)
 
     def validar(self) -> list:
         erros = []

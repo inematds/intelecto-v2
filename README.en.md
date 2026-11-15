@@ -99,6 +99,16 @@ Measured here on 14/11/2026, on the same machine and with the same 8 tasks:
 
 Moral: the number only counts when the machine is free, and the small model did well on a short task. Measure yours before choosing.
 
+## Plugins (v2.3)
+
+New tools can come from another package without changing INTELECTO’s code. The package declares the entry point
+`intelecto.plugins`, and you enable it by name: `"plugins": ["painel"]` in `~/.intelecto2/config.json` or
+`INTELECTO_PLUGINS=painel`. A plugin that isn’t enabled won’t load; a plugin that breaks becomes a warning and the assistant
+starts anyway; and a plugin **never** replaces a built-in tool (`rodar_comando` and the lock remain the same).
+
+First plugin: [painel-jarvis](https://github.com/inematds/painel-jarvis) — “what failed today?” returns the
+real status of the machine, services, routines, and sites (`pip install git+https://github.com/inematds/painel-jarvis`).
+
 ## The process, from start to finish
 
 | # | Step | Command | Who |
@@ -113,10 +123,11 @@ Moral: the number only counts when the machine is free, and the small model did 
 | 8 | Telegram (optional) | @BotFather → `python3 -m intelecto cofre guardar telegram` → `/id` in the bot → your ID in `configurar` → `python3 -m intelecto telegram` | you |
 | 9 | Run automatically (optional) | `servico/intelecto-telegram.service` (Linux) or `servico/club.inema.intelecto.plist` (macOS) | ⚙️ service |
 | 10 | Run commands in the box (optional) | `configurar` → executor `caixa` (requires Docker) | you |
-| 11 | Make sure everything is working | `python3 -m pytest -q` → `113 passed` | ⚙️ tests |
+| 11 | Make sure everything is working | `python3 -m pytest -q` → `116 passed` | ⚙️ tests |
 | 12 | Protect the project with caixa-do-agente | see [How caixa-do-agente improves your project](#how-caixa-do-agente-improves-your-project) | you |
 | 13 | See the advanced features | `python3 -m intelecto avancado` | ⚙️ script |
 | 13b | Measure your assistant (and compare brains) | `python3 -m intelecto avaliar` → `--comparar` | ⚙️ script |
+| 13c | Enable a plugin (e.g., the machine dashboard) | `pip install git+https://github.com/inematds/painel-jarvis` → `INTELECTO_PLUGINS=painel python3 -m intelecto` | you |
 
 ## Commands
 
@@ -165,6 +176,7 @@ Actual result on this machine: `.env` stayed out of the copy, `67 passed, 1 skip
 
 ## Versions
 
+- **v2.3**: plugins via the `intelecto.plugins` entry point (only the ones you enable; they never replace built-in tools). First: [painel-jarvis](https://github.com/inematds/painel-jarvis).
 - **v2.2**: measurement (`python3 -m intelecto avaliar`): accuracy, time, rounds, and tokens per brain, with `--comparar`.
 - **v2.1**: advanced features in `intelecto/avancado/` ([docs/RECURSOS-AVANCADOS.md](docs/RECURSOS-AVANCADOS.md), in Portuguese).
 - **v2 (this repo)**: complete and tested code, no dependencies, Linux and macOS, per-command box.

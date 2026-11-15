@@ -6,6 +6,7 @@ from . import config as cfg
 from .agente.loop import Agente
 from .ferramentas.base import Registro
 from .ferramentas.basicas import padrao
+from .ferramentas import plugins
 from .memoria.store import Memorias
 from .provedores import criar as criar_provedor
 from .seguranca import executor as ex
@@ -30,6 +31,9 @@ def montar(config=None, perguntar=None, provedor=None) -> Pecas:
     p.portao = Portao(c.aprovacao, perguntar, p.auditoria)
     p.executor = ex.criar(c)
     p.registro = Registro(padrao(p.memorias, c.area, p.portao, p.executor))
+    p.avisos_plugins = plugins.carregar(c, p, p.registro)
+    for a in p.avisos_plugins:
+        print(f"  [plugin] {a}", file=sys.stderr)
     p.provedor = provedor or criar_provedor(c, p.cofre)
     p.agente = Agente(c, p.provedor, p.memorias, p.registro, p.auditoria)
     return p

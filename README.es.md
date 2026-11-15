@@ -99,6 +99,16 @@ Medido aquí el 14/11/2026, en la misma máquina y con las mismas 8 tareas:
 
 Moraleja: el número solo sirve con la máquina libre, y el modelo pequeño rindió bien en tareas cortas. Mide el tuyo antes de elegir.
 
+## Plugins (v2.3)
+
+Las herramientas nuevas pueden venir de otro paquete, sin modificar el código de INTELECTO. El paquete declara el punto de entrada
+`intelecto.plugins` y lo activas por nombre: `"plugins": ["painel"]` en `~/.intelecto2/config.json` o
+`INTELECTO_PLUGINS=painel`. Los plugins que no están activados no se cargan; si un plugin falla, aparece una advertencia y el asistente
+se inicia igual; y un plugin **nunca** sustituye una herramienta de fábrica (el `rodar_comando` y el bloqueo siguen siendo los mismos).
+
+Primer plugin: [painel-jarvis](https://github.com/inematds/painel-jarvis) — «¿qué falló hoy?» responde con el
+estado real de la máquina, los servicios, las rutinas y los sitios (`pip install git+https://github.com/inematds/painel-jarvis`).
+
 ## El proceso, de principio a fin
 
 | # | Paso | Comando | Quién |
@@ -113,10 +123,11 @@ Moraleja: el número solo sirve con la máquina libre, y el modelo pequeño rind
 | 8 | Telegram (opcional) | @BotFather → `python3 -m intelecto cofre guardar telegram` → `/id` en el bot → tu ID en `configurar` → `python3 -m intelecto telegram` | tú |
 | 9 | Iniciarlo automáticamente (opcional) | `servico/intelecto-telegram.service` (Linux) o `servico/club.inema.intelecto.plist` (macOS) | ⚙️ servicio |
 | 10 | Ejecutar comandos en la caja (opcional) | `configurar` → ejecutor `caixa` (necesitas Docker) | tú |
-| 11 | Comprobar que todo está bien | `python3 -m pytest -q` → `113 passed` | ⚙️ pruebas |
+| 11 | Comprobar que todo está bien | `python3 -m pytest -q` → `116 passed` | ⚙️ pruebas |
 | 12 | Proteger el proyecto con caixa-do-agente | ver [Cómo caixa-do-agente mejora tu proyecto](#cómo-caixa-do-agente-mejora-tu-proyecto) | tú |
 | 13 | Ver los recursos avanzados | `python3 -m intelecto avancado` | ⚙️ script |
 | 13b | Medir el asistente (y comparar cerebros) | `python3 -m intelecto avaliar` → `--comparar` | ⚙️ script |
+| 13c | Activar un plugin (p. ej., el panel de la máquina) | `pip install git+https://github.com/inematds/painel-jarvis` → `INTELECTO_PLUGINS=painel python3 -m intelecto` | tú |
 
 ## Comandos
 
@@ -165,6 +176,7 @@ Resultado real en esta máquina: `.env` quedó fuera de la copia, `67 passed, 1 
 
 ## Versiones
 
+- **v2.3**: plugins mediante el punto de entrada `intelecto.plugins` (solo los que activas; nunca sustituyen una herramienta de fábrica). Primero: [painel-jarvis](https://github.com/inematds/painel-jarvis).
 - **v2.2**: medición (`python3 -m intelecto avaliar`): aciertos, tiempo, rondas y tokens por cerebro, con `--comparar`.
 - **v2.1**: recursos avanzados en `intelecto/avancado/` ([docs/RECURSOS-AVANCADOS.md](docs/RECURSOS-AVANCADOS.md), en portugués).
 - **v2 (este repo)**: código completo y probado, sin dependencias, Linux y macOS, caja por comando.
