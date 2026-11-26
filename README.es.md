@@ -8,7 +8,7 @@
 
 ## Qué es
 
-Quieres un asistente de IA solo para ti, que recuerde tus cosas, pero no quieres entregarle tus datos ni dejar una IA suelta en tu computadora. INTELECTO v2 es un asistente personal gratuito que instalas en tu computadora y con el que conversas por la terminal o por Telegram. Piensa con una IA que funciona en tu máquina (Ollama, sin costo) o en la nube (OpenRouter), guarda recuerdos, trabaja solo dentro de una carpeta de trabajo y te pide aprobación antes de cualquier comando que no sea solo de lectura. Necesitas Python 3.10 o una versión más reciente; nada más es obligatorio.
+Quieres un asistente de IA solo para ti, que recuerde tus cosas, pero no quieres entregarle tus datos ni dejar una IA suelta en tu computadora. INTELECTO v2 es un asistente personal gratuito que instalas en tu computadora y con el que conversas por la terminal o por Telegram. Piensa con una IA que funciona en tu máquina (Ollama, sin costo) o en la nube (OpenRouter) o con la suscripción de Claude Code o Codex (ChatGPT) que ya pagas, guarda recuerdos, trabaja solo dentro de una carpeta de trabajo y te pide aprobación antes de cualquier comando que no sea solo de lectura. Necesitas Python 3.10 o una versión más reciente; nada más es obligatorio.
 
 Python puro: **ningún paquete que instalar**, 1.500 líneas que puedes leer en una tarde. Con `executor = caixa`, cada comando se ejecuta en un contenedor descartable sin internet.
 
@@ -36,7 +36,7 @@ python3 -m intelecto               # conversa en la terminal
 | 1 | Canal | `canais/telegram.py`, `cli.py` | Terminal o Telegram. En Telegram solo responde a tus IDs. |
 | 2 | Bucle con freno | `agente/loop.py` | Piensa → usa una herramienta → responde. Máximo 5 rondas. |
 | 3 | Identidad | `identidade/*.md` | SOUL, AGENTS, USER y MEMORY: 4 archivos de texto que editas. |
-| 4 | Cerebro | `provedores/` | Ollama (local), OpenRouter (nube) o mock (pruebas). |
+| 4 | Cerebro | `provedores/` | Ollama (local), OpenRouter (nube), `claude` o `codex` (tu suscripción, mediante la CLI con sesión iniciada) o mock (pruebas). |
 | 5 | Memoria | `memoria/store.py` | SQLite + búsqueda FTS5, sin duplicados, encuentra aunque no uses tildes. |
 | 6 | Herramientas | `ferramentas/basicas.py` | Memoria, leer/guardar/listar archivos (solo en la carpeta de trabajo), ejecutar comandos. |
 | 7 | Bloqueo, aprobación y bóveda | `seguranca/` | Los comandos de solo lectura se ejecutan; el resto pide aprobación; los destructivos se rechazan. Secretos cifrados. Todo queda registrado en la auditoría. |
@@ -99,6 +99,18 @@ Medido aquí el 14/11/2026, en la misma máquina y con las mismas 8 tareas:
 
 Moraleja: el número solo sirve con la máquina libre, y el modelo pequeño rindió bien en tareas cortas. Mide el tuyo antes de elegir.
 
+## Con tu suscripción: Claude Code o Codex (v2.4)
+
+Si ya pagas Claude (Pro/Max) o ChatGPT (Plus/Pro), INTELECTO puede razonar con él, sin clave de API ni GPU. Llama a la CLI que ya usas con la sesión iniciada (`claude -p` o `codex exec`) y con sus herramientas desactivadas: la CLI solo razona y responde en un JSON que solicita las herramientas de INTELECTO, y quien sigue ejecutándolas es el bucle de INTELECTO, con el bloqueo, la aprobación y la carpeta de trabajo. Las variables de claves de API (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) se eliminan del entorno de la CLI, para que la cuenta usada sea siempre la de la suscripción.
+
+```
+python3 -m intelecto configurar          # Cerebro: claude o codex
+python3 -m intelecto conversar --provedor claude --modelo sonnet
+python3 -m intelecto conversar --provedor codex --modelo padrao   # padrao = el modelo que ya usa tu Codex
+```
+
+Cada respuesta vuelve a abrir la CLI (de 2 a 12 s por ronda en las pruebas) y consume la cuota de tu suscripción. Si la CLI está en otra ruta: `INTELECTO_CLAUDE_BIN` / `INTELECTO_CODEX_BIN`.
+
 ## Plugins (v2.3)
 
 Las herramientas nuevas pueden venir de otro paquete, sin modificar el código de INTELECTO. El paquete declara el punto de entrada
@@ -132,7 +144,7 @@ estado real de la máquina, los servicios, las rutinas y los sitios (`pip instal
 ## Comandos
 
 ```
-python3 -m intelecto conversar [--provedor ollama|openrouter|mock] [--modelo M] [--executor local|caixa] [--aprovacao perigosos|sempre|nunca]
+python3 -m intelecto conversar [--provedor ollama|openrouter|claude|codex|mock] [--modelo M] [--executor local|caixa] [--aprovacao perigosos|sempre|nunca]
 python3 -m intelecto demo
 python3 -m intelecto telegram
 python3 -m intelecto configurar [--nao-interativo --provedor P --modelo M --nome N]
@@ -155,6 +167,7 @@ Todo lo del asistente queda en `~/.intelecto2/` (cámbialo con `INTELECTO_HOME`)
 | Ollama local | en vivo con `qwen3.6:35b-a3b`: guardó «mi nombre es Nei y vivo en Porto Alegre» y lo recordó en una ejecución posterior. `llama3.2` (3B) casi no usa las herramientas por sí solo; desde la v2.0.1, "lembre que …" (recuerda que…) lo guarda directamente el asistente, y llama3.2 también recordó (13/11/2026). |
 | Ejecutor en caja | en vivo, Docker 28: solo ve la carpeta de trabajo, no ve las variables de tu terminal y no tiene internet |
 | OpenRouter y Telegram | contra servidores falsos locales (formato de las solicitudes, clave en el encabezado, filtro de propietario, aprobación mediante /sim). **No se probaron en vivo**: dependen de tu clave y de tu bot. |
+| claude y codex (suscripción) | en vivo el 26/11/2026 (Claude Code 2.1.332 con sonnet, Codex 0.172.0): ambos solicitaron `salvar_memoria` y `listar_arquivos`; INTELECTO los ejecutó y los registró en la auditoría. Además, 8 pruebas con CLIs falsas. |
 | macOS | no probado (el servicio launchd y el ID de la máquina obtenido mediante `ioreg` están en el código) |
 
 ## Cómo caixa-do-agente mejora tu proyecto
@@ -176,6 +189,7 @@ Resultado real en esta máquina: `.env` quedó fuera de la copia, `67 passed, 1 
 
 ## Versiones
 
+- **v2.4**: cerebro mediante la suscripción: proveedores `claude` (Claude Code) y `codex` (ChatGPT/Codex), sin clave de API ni GPU.
 - **v2.3**: plugins mediante el punto de entrada `intelecto.plugins` (solo los que activas; nunca sustituyen una herramienta de fábrica). Primero: [painel-jarvis](https://github.com/inematds/painel-jarvis).
 - **v2.2**: medición (`python3 -m intelecto avaliar`): aciertos, tiempo, rondas y tokens por cerebro, con `--comparar`.
 - **v2.1**: recursos avanzados en `intelecto/avancado/` ([docs/RECURSOS-AVANCADOS.md](docs/RECURSOS-AVANCADOS.md), en portugués).

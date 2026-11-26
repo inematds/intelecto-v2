@@ -321,7 +321,7 @@
     <div class="card"><h3>💬 1. Canal</h3><p>Por onde você fala: o terminal ou o Telegram. No Telegram ele só responde a você.</p></div>
     <div class="card"><h3>🔁 2. Loop com freio</h3><p>Pensa, usa uma ferramenta, olha o resultado e responde. No máximo 5 voltas, para não ficar rodando sem fim.</p></div>
     <div class="card"><h3>🪪 3. Identidade</h3><p>Quatro arquivos de texto: quem ele é, como trabalha, quem é você e o que ele já sabe. Você muda escrevendo.</p></div>
-    <div class="card"><h3>🧠 4. Cérebro</h3><p>A IA que pensa: uma no seu computador (Ollama, de graça) ou uma na nuvem (OpenRouter, serviço pago que precisa de conta).</p></div>
+    <div class="card"><h3>🧠 4. Cérebro</h3><p>A IA que pensa: uma no seu computador (Ollama, de graça), uma na nuvem (OpenRouter, serviço pago que precisa de conta) ou a assinatura que você já tem do Claude ou do ChatGPT (pelo Claude Code ou pelo Codex).</p></div>
     <div class="card"><h3>📚 5. Memória</h3><p>Guarda o que você conta e acha de novo pelas palavras, mesmo sem acento. Continua lá amanhã.</p></div>
     <div class="card"><h3>🧰 6. Ferramentas</h3><p>Guardar e buscar memória, ler, gravar e listar arquivos (só na pasta dele) e rodar comando.</p></div>
     <div class="card"><h3>🔐 7. Trava e cofre</h3><p>Decide se um comando pode rodar e guarda senhas cifradas. Tudo o que ele faz fica anotado.</p></div>
@@ -415,10 +415,11 @@
   <p class="sub">Testado em 12/11/2026 num computador Linux. O que não foi testado ao vivo está escrito.</p>
   <div class="tabwrap"><table class="tab">
     <tr><th>Parte</th><th>Como foi testada</th></tr>
-    <tr><td>Loop, memória, ferramentas, trava, aprovação, cofre e auditoria</td><td>105 testes automáticos, todos passando</td></tr>
+    <tr><td>Loop, memória, ferramentas, trava, aprovação, cofre e auditoria</td><td>124 testes automáticos, todos passando</td></tr>
     <tr><td>IA local (Ollama)</td><td>Ao vivo com o modelo qwen3.6: ele guardou "meu nome é Nei e moro em Porto Alegre" e, numa conversa nova, respondeu "Seu nome é Nei e você mora em Porto Alegre". Com o llama3.2 (modelo pequeno) ele quase não usa as ferramentas sozinho, mas desde a versão 2.0.1 tudo o que começa com "lembre que" é guardado direto, e ele também lembrou do nome e da cidade.</td></tr>
     <tr><td>Caixa (comando num container)</td><td>Ao vivo: enxerga só a pasta de trabalho, não vê as variáveis do seu terminal e fica sem internet</td></tr>
     <tr><td>OpenRouter e Telegram</td><td>Contra servidores de teste no próprio computador (formato, chave, filtro de dono, aprovação por /sim). <strong>Não testados ao vivo</strong>: dependem da sua chave e do seu bot.</td></tr>
+    <tr><td>Claude Code e Codex (assinatura)</td><td>Ao vivo em 26/11/2026: os dois pediram para guardar uma memória e listar a pasta de trabalho, e o INTELECTO executou e registrou tudo. Também 8 testes com CLIs de mentira.</td></tr>
     <tr><td>macOS</td><td>Não testado. O serviço do macOS e a chave do cofre pelo número da máquina estão no código.</td></tr>
   </table></div>
 </div></section>
@@ -437,7 +438,7 @@
   <div class="grid g3">
     <div class="card"><h3>🐍 python3 -m intelecto</h3><p>Uma linha de comando com 8 subcomandos: conversar, demo, telegram, configurar, cofre, memoria, auditoria e verificar.</p></div>
     <div class="card"><h3>🗂️ ~/.intelecto2/</h3><p>Tudo do assistente fica numa pasta: config, memória, identidade, pasta de trabalho, auditoria e cofre. Troque com <code>INTELECTO_HOME</code>.</p></div>
-    <div class="card"><h3>✅ 105 testes</h3><p><code>python3 -m pytest -q</code>. Nenhum teste chama API de verdade.</p></div>
+    <div class="card"><h3>✅ 124 testes</h3><p><code>python3 -m pytest -q</code>. Nenhum teste chama API de verdade.</p></div>
   </div>
 </div></section>
 
@@ -530,10 +531,13 @@
   </div></div>
 
   <div class="step"><div class="b">8</div><div>
-    <h3>OpenRouter, se quiser um modelo na nuvem</h3>
-    <p>A chave vai no cofre, nunca no config. Cada mensagem custa conforme o modelo escolhido.</p>
+    <h3>Um cérebro na nuvem: OpenRouter ou a sua assinatura</h3>
+    <p>OpenRouter: a chave vai no cofre, nunca no config. Cada mensagem custa conforme o modelo escolhido.</p>
 <pre><span class="k">python3 -m intelecto cofre guardar openrouter</span>
 <span class="k">python3 -m intelecto conversar --provedor openrouter --modelo anthropic/claude-sonnet-5.5</span></pre>
+    <p>Assinatura: se você já usa o Claude Code ou o Codex logado, escolha <code>claude</code> ou <code>codex</code>. Sem chave e sem GPU. A CLI só pensa; quem executa as ferramentas continua sendo o INTELECTO, com a trava e a aprovação. Cada rodada leva alguns segundos e gasta da sua cota.</p>
+<pre><span class="k">python3 -m intelecto conversar --provedor claude --modelo sonnet</span>
+<span class="k">python3 -m intelecto conversar --provedor codex --modelo padrao</span>   <span class="c"># padrao = o modelo que o seu Codex já usa</span></pre>
   </div></div>
 
   <div class="step"><div class="b">9</div><div>
@@ -578,6 +582,7 @@ intelecto> Feito. Resultado de ler_arquivo: fora da pasta de trabalho</pre>
   <h2>Roadmap</h2>
   <div class="phase"><div class="tag">v2.0</div><div class="d"><strong>Agora</strong><span>8 peças, terminal e Telegram, Ollama/OpenRouter, trava, aprovação, cofre, caixa por comando.</span></div></div>
   <div class="phase"><div class="tag">v2.1</div><div class="d"><strong>Recursos avançados</strong><span>Web longe da memória, citação conferida, tarefa longa, rotinas, cérebro reserva e desfazer: prontos e testados, ainda não ligados à conversa.</span></div></div>
+  <div class="phase"><div class="tag">v2.4</div><div class="d"><strong>Cérebro pela assinatura</strong><span>O Claude Code ou o Codex que você já usa, sem chave de API e sem GPU.</span></div></div>
   <div class="phase"><div class="tag">depois</div><div class="d"><strong>Voz e agenda</strong><span>Áudio no Telegram (transcrição local); ligar à conversa as seis proteções da v2.1 e criar a pesquisa na internet. Ainda sem data.</span></div></div>
 </div></section>
 </div>

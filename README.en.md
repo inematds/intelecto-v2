@@ -8,7 +8,7 @@
 
 ## What it is
 
-You want a personal AI assistant that remembers your things, but you don’t want to hand over your data or leave an AI running loose on your computer. INTELECTO v2 is a free personal assistant that you install on your computer and talk to through the terminal or Telegram. It thinks with an AI running on your machine (Ollama, at no cost) or in the cloud (OpenRouter), stores memories, works only in a workspace folder, and asks for your approval before any command that isn’t read-only. You need Python 3.10 or newer; nothing else is required.
+You want a personal AI assistant that remembers your things, but you don’t want to hand over your data or leave an AI running loose on your computer. INTELECTO v2 is a free personal assistant that you install on your computer and talk to through the terminal or Telegram. It thinks with an AI running on your machine (Ollama, at no cost) or in the cloud (OpenRouter) or through the Claude Code or Codex (ChatGPT) subscription you already pay for, stores memories, works only in a workspace folder, and asks for your approval before any command that isn’t read-only. You need Python 3.10 or newer; nothing else is required.
 
 Pure Python: **no packages to install**, 1,500 lines you can read in an afternoon. With `executor = caixa`, each command runs in a disposable container without internet access.
 
@@ -36,7 +36,7 @@ python3 -m intelecto               # chat in the terminal
 | 1 | Channel | `canais/telegram.py`, `cli.py` | Terminal or Telegram. On Telegram, it only replies to your IDs. |
 | 2 | Loop with brakes | `agente/loop.py` | Thinks → uses a tool → replies. At most 5 rounds. |
 | 3 | Identity | `identidade/*.md` | SOUL, AGENTS, USER, and MEMORY: 4 text files you can edit. |
-| 4 | Brain | `provedores/` | Ollama (local), OpenRouter (cloud), or mock (tests). |
+| 4 | Brain | `provedores/` | Ollama (local), OpenRouter (cloud), `claude` or `codex` (your subscription, through the already logged-in CLI), or mock (tests). |
 | 5 | Memory | `memoria/store.py` | SQLite + FTS5 search, no duplicates, finds words without accents. |
 | 6 | Tools | `ferramentas/basicas.py` | Memory, read/write/list files (only in the workspace folder), run commands. |
 | 7 | Lock, approval, and vault | `seguranca/` | Read-only commands run; everything else requires approval; destructive commands are refused. Secrets are encrypted. Everything is logged for auditing. |
@@ -99,6 +99,18 @@ Measured here on 14/11/2026, on the same machine and with the same 8 tasks:
 
 Moral: the number only counts when the machine is free, and the small model did well on a short task. Measure yours before choosing.
 
+## Through your subscription: Claude Code or Codex (v2.4)
+
+If you already pay for Claude (Pro/Max) or ChatGPT (Plus/Pro), INTELECTO can think with it, without an API key or a GPU. It calls the CLI you already use while logged in (`claude -p` or `codex exec`) with its tools turned off: the CLI only thinks and responds with a JSON requesting INTELECTO's tools, and the INTELECTO loop continues to execute them, with the lock, approval, and working directory. API key variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) are removed from the CLI environment so the account in use is always the subscription account.
+
+```
+python3 -m intelecto configurar          # Brain: claude or codex
+python3 -m intelecto conversar --provedor claude --modelo sonnet
+python3 -m intelecto conversar --provedor codex --modelo padrao   # padrao = the model your Codex already uses
+```
+
+Each response starts the CLI again (2 to 12 seconds per round in tests) and uses your subscription quota. If the CLI is in a different location: `INTELECTO_CLAUDE_BIN` / `INTELECTO_CODEX_BIN`.
+
 ## Plugins (v2.3)
 
 New tools can come from another package without changing INTELECTO’s code. The package declares the entry point
@@ -132,7 +144,7 @@ real status of the machine, services, routines, and sites (`pip install git+http
 ## Commands
 
 ```
-python3 -m intelecto conversar [--provedor ollama|openrouter|mock] [--modelo M] [--executor local|caixa] [--aprovacao perigosos|sempre|nunca]
+python3 -m intelecto conversar [--provedor ollama|openrouter|claude|codex|mock] [--modelo M] [--executor local|caixa] [--aprovacao perigosos|sempre|nunca]
 python3 -m intelecto demo
 python3 -m intelecto telegram
 python3 -m intelecto configurar [--nao-interativo --provedor P --modelo M --nome N]
@@ -155,6 +167,7 @@ All assistant data is stored in `~/.intelecto2/` (change it with `INTELECTO_HOME
 | Local Ollama | live with `qwen3.6:35b-a3b`: stored “my name is Nei and I live in Porto Alegre” and recalled it in a later run. `llama3.2` (3B) rarely uses the tools on its own; since v2.0.1, "lembre que …" (remember that…) is saved directly by the assistant, and llama3.2 remembered too (13/11/2026). |
 | Box executor | live, Docker 28: sees only the workspace folder, can’t see your terminal’s environment variables, no internet |
 | OpenRouter and Telegram | against local fake servers (request format, key in header, owner filter, approval via /sim). **Not tested live**: they depend on your key and bot. |
+| claude and codex (subscription) | live on 11/26/2026 (Claude Code 2.1.332 with sonnet, Codex 0.172.0): both requested `salvar_memoria` and `listar_arquivos`; INTELECTO executed them and recorded them in the audit log. Plus 8 tests against fake CLIs. |
 | macOS | not tested (the launchd service and machine ID via `ioreg` are in the code) |
 
 ## How caixa-do-agente improves your project
@@ -176,6 +189,7 @@ Actual result on this machine: `.env` stayed out of the copy, `67 passed, 1 skip
 
 ## Versions
 
+- **v2.4**: subscription-based brain: `claude` (Claude Code) and `codex` (ChatGPT/Codex) providers, with no API key or GPU.
 - **v2.3**: plugins via the `intelecto.plugins` entry point (only the ones you enable; they never replace built-in tools). First: [painel-jarvis](https://github.com/inematds/painel-jarvis).
 - **v2.2**: measurement (`python3 -m intelecto avaliar`): accuracy, time, rounds, and tokens per brain, with `--comparar`.
 - **v2.1**: advanced features in `intelecto/avancado/` ([docs/RECURSOS-AVANCADOS.md](docs/RECURSOS-AVANCADOS.md), in Portuguese).

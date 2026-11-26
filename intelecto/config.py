@@ -7,7 +7,9 @@ import os
 import shutil
 from dataclasses import asdict, dataclass, field, fields
 
-PROVEDORES = ("ollama", "openrouter", "mock")
+PROVEDORES = ("ollama", "openrouter", "claude", "codex", "mock")
+# modelo sugerido ao escolher cada cérebro ("padrao" = o que a sua CLI já usa)
+MODELO_SUGERIDO = {"claude": "sonnet", "codex": "padrao"}
 APROVACAO = ("perigosos", "sempre", "nunca")
 EXECUTORES = ("local", "caixa")
 

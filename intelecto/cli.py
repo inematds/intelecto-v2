@@ -136,11 +136,20 @@ def cmd_configurar(a) -> int:
             v = getattr(a, campo, None)
             if v:
                 setattr(c, campo, v)
+        if getattr(a, "provedor", None) in cfg.MODELO_SUGERIDO and not getattr(a, "modelo", None):
+            c.modelo = cfg.MODELO_SUGERIDO[a.provedor]
     else:
         print("Configuração do INTELECTO (Enter mantém o valor entre colchetes)\n")
         c.nome = _pergunta("Nome do assistente", c.nome)
         c.personalidade = _pergunta("Personalidade em uma frase", c.personalidade)
-        c.provedor = _pergunta("Cérebro: ollama (local, grátis) | openrouter (nuvem) | mock", c.provedor)
+        antes = c.provedor
+        c.provedor = _pergunta("Cérebro: ollama (local, grátis) | openrouter (nuvem, chave) | "
+                               "claude (assinatura Claude Code) | codex (assinatura ChatGPT/Codex) | mock", c.provedor)
+        if c.provedor in cfg.MODELO_SUGERIDO and c.provedor != antes:
+            c.modelo = cfg.MODELO_SUGERIDO[c.provedor]
+        if c.provedor in ("claude", "codex"):
+            print(f"  usa a sua assinatura pela CLI `{c.provedor}` já logada (sem chave de API, sem GPU); "
+                  "\"padrao\" = o modelo que a CLI já usa")
         if c.provedor == "ollama":
             instalados = modelos_ollama(c.ollama_url)
             if instalados:
@@ -219,6 +228,11 @@ def cmd_verificar(a) -> int:
                   f"o modelo {c.modelo} não está no seu Ollama (tem: {', '.join(nomes)}); rode `configurar` e escolha um deles")
     if c.provedor == "openrouter":
         linha("openrouter" in cf.listar(), "chave do OpenRouter no cofre")
+    if c.provedor in ("claude", "codex"):
+        var = f"INTELECTO_{c.provedor.upper()}_BIN"
+        achou = os.environ.get(var) or shutil.which(c.provedor)
+        linha(bool(achou), f"CLI `{c.provedor}` instalada ({achou}); o login é o da sua assinatura" if achou else
+              f"CLI `{c.provedor}` não encontrada no PATH (ou em {var}): instale e faça login")
     if c.executor == "caixa":
         linha(shutil.which("docker") is not None, "Docker instalado (executor caixa)")
     if c.telegram_donos:

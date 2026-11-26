@@ -3,4 +3,4 @@
 As 8 peças: canal, loop com freio, identidade, cérebro (provedor), memória,
 ferramentas, cofre e caixa. Cada peça mora numa pasta deste pacote.
 """
-VERSAO = "2.3.2"
+VERSAO = "2.4.2"

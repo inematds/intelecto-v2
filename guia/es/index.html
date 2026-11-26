@@ -321,7 +321,7 @@
     <div class="card"><h3>💬 1. Canal</h3><p>Por donde hablas: la terminal o Telegram. En Telegram solo te responde a ti.</p></div>
     <div class="card"><h3>🔁 2. Ciclo con freno</h3><p>Piensa, usa una herramienta, revisa el resultado y responde. Da un máximo de 5 vueltas para que no siga funcionando sin fin.</p></div>
     <div class="card"><h3>🪪 3. Identidad</h3><p>Cuatro archivos de texto: quién es, cómo trabaja, quién eres y qué sabe. Los cambias escribiendo.</p></div>
-    <div class="card"><h3>🧠 4. Cerebro</h3><p>La IA que piensa: una en tu computadora (Ollama, gratis) o una en la nube (OpenRouter, servicio de pago que necesita cuenta).</p></div>
+    <div class="card"><h3>🧠 4. Cerebro</h3><p>La IA que razona: una en tu computadora (Ollama, gratis), una en la nube (OpenRouter, servicio pago que requiere una cuenta) o la suscripción que ya tienes de Claude o ChatGPT (mediante Claude Code o Codex).</p></div>
     <div class="card"><h3>📚 5. Memoria</h3><p>Guarda lo que le cuentas y lo vuelve a encontrar por las palabras, incluso sin tildes. Sigue ahí mañana.</p></div>
     <div class="card"><h3>🧰 6. Herramientas</h3><p>Guardar y buscar recuerdos, leer, escribir y listar archivos (solo en su carpeta) y ejecutar comandos.</p></div>
     <div class="card"><h3>🔐 7. Bloqueo y bóveda</h3><p>Decide si un comando puede ejecutarse y guarda contraseñas cifradas. Todo lo que hace queda registrado.</p></div>
@@ -415,10 +415,11 @@
   <p class="sub">Probado el 12/11/2026 en una computadora Linux. Lo que no se probó en vivo está indicado.</p>
   <div class="tabwrap"><table class="tab">
     <tr><th>Parte</th><th>Cómo se probó</th></tr>
-    <tr><td>Ciclo, memoria, herramientas, bloqueo, aprobación, bóveda y auditoría</td><td>105 pruebas automáticas; todas pasan</td></tr>
+    <tr><td>Ciclo, memoria, herramientas, bloqueo, aprobación, bóveda y auditoría</td><td>124 pruebas automáticas; todas pasan</td></tr>
     <tr><td>IA local (Ollama)</td><td>En vivo con el modelo qwen3.6: guardó "mi nombre es Nei y vivo en Porto Alegre" y, en una conversación nueva, respondió "Tu nombre es Nei y vives en Porto Alegre". Con llama3.2 (modelo pequeño) casi no usa las herramientas por sí solo, pero desde la versión 2.0.1 todo lo que empieza con "lembre que" (recuerda que) se guarda directamente, y también recordó el nombre y la ciudad.</td></tr>
     <tr><td>Caja (comando en un contenedor)</td><td>En vivo: solo ve la carpeta de trabajo, no ve las variables de tu terminal y no tiene internet</td></tr>
     <tr><td>OpenRouter y Telegram</td><td>Contra servidores de prueba en la misma computadora (formato, clave, filtro de propietario, aprobación por /sim). <strong>No se probaron en vivo</strong>: dependen de tu clave y de tu bot.</td></tr>
+    <tr><td>Claude Code y Codex (suscripción)</td><td>En vivo el 26/11/2026: ambos solicitaron guardar un recuerdo y listar la carpeta de trabajo; INTELECTO lo ejecutó y registró todo. También se hicieron 8 pruebas con CLIs falsas.</td></tr>
     <tr><td>macOS</td><td>No se probó. El servicio de macOS y la clave de la bóveda basada en el número de la máquina están en el código.</td></tr>
   </table></div>
 </div></section>
@@ -437,7 +438,7 @@
   <div class="grid g3">
     <div class="card"><h3>🐍 python3 -m intelecto</h3><p>Una línea de comandos con 8 subcomandos: conversar, demo, telegram, configurar, cofre, memoria, auditoría y verificar.</p></div>
     <div class="card"><h3>🗂️ ~/.intelecto2/</h3><p>Todo el asistente está en una carpeta: config, memoria, identidad, carpeta de trabajo, auditoría y bóveda. Cámbiala con <code>INTELECTO_HOME</code>.</p></div>
-    <div class="card"><h3>✅ 105 pruebas</h3><p><code>python3 -m pytest -q</code>. Ninguna prueba llama a una API real.</p></div>
+    <div class="card"><h3>✅ 124 pruebas</h3><p><code>python3 -m pytest -q</code>. Ninguna prueba llama a una API real.</p></div>
   </div>
 </div></section>
 
@@ -530,10 +531,13 @@
   </div></div>
 
   <div class="step"><div class="b">8</div><div>
-    <h3>OpenRouter, si quieres un modelo en la nube</h3>
-    <p>La clave va en la bóveda, nunca en config. Cada mensaje cuesta según el modelo que elijas.</p>
+    <h3>Un cerebro en la nube: OpenRouter o tu suscripción</h3>
+    <p>OpenRouter: la clave va en la bóveda, nunca en la configuración. Cada mensaje cuesta según el modelo elegido.</p>
 <pre><span class="k">python3 -m intelecto cofre guardar openrouter</span>
 <span class="k">python3 -m intelecto conversar --provedor openrouter --modelo anthropic/claude-sonnet-5.5</span></pre>
+    <p>Suscripción: si ya usas Claude Code o Codex con la sesión iniciada, elige <code>claude</code> o <code>codex</code>. Sin clave ni GPU. La CLI solo razona; quien sigue ejecutando las herramientas es INTELECTO, con el bloqueo y la aprobación. Cada ronda dura unos segundos y consume parte de tu cuota.</p>
+<pre><span class="k">python3 -m intelecto conversar --provedor claude --modelo sonnet</span>
+<span class="k">python3 -m intelecto conversar --provedor codex --modelo padrao</span>   <span class="c"># padrao = o modelo que o seu Codex já usa</span></pre>
   </div></div>
 
   <div class="step"><div class="b">9</div><div>
@@ -578,6 +582,7 @@ intelecto> Feito. Resultado de ler_arquivo: fora da pasta de trabalho</pre>
   <h2>Hoja de ruta</h2>
   <div class="phase"><div class="tag">v2.0</div><div class="d"><strong>Ahora</strong><span>8 piezas, terminal y Telegram, Ollama/OpenRouter, bloqueo, aprobación, bóveda y caja por comando.</span></div></div>
   <div class="phase"><div class="tag">v2.1</div><div class="d"><strong>Recursos avanzados</strong><span>Web lejos de la memoria, cita verificada, tarea larga, rutinas, cerebro de reserva y deshacer: listos y probados, aún no conectados a la conversación.</span></div></div>
+  <div class="phase"><div class="tag">v2.4</div><div class="d"><strong>Cerebro mediante la suscripción</strong><span>Claude Code o Codex, que ya usas, sin clave de API ni GPU.</span></div></div>
   <div class="phase"><div class="tag">después</div><div class="d"><strong>Voz y agenda</strong><span>Audio en Telegram (transcripción local); conectar a la conversación las seis protecciones de la v2.1 y crear la búsqueda en internet. Todavía sin fecha.</span></div></div>
 </div></section>
 </div>

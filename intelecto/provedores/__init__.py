@@ -13,4 +13,10 @@ def criar(config, cofre=None) -> Provedor:
         from .openrouter import OpenRouter
         chave = cofre.ler("openrouter") if cofre else None
         return OpenRouter(chave, config.modelo, config.openrouter_url, config.temperatura)
+    if config.provedor == "claude":
+        from .assinatura import ClaudeAssinatura
+        return ClaudeAssinatura(config.modelo)
+    if config.provedor == "codex":
+        from .assinatura import CodexAssinatura
+        return CodexAssinatura(config.modelo)
     raise ErroProvedor(f"provedor desconhecido: {config.provedor}")
