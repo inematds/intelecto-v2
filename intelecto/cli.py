@@ -22,6 +22,7 @@ import sys
 import urllib.request
 
 from . import VERSAO
+from .provedores.base import ErroProvedor
 from . import config as cfg
 
 
@@ -229,10 +230,13 @@ def cmd_verificar(a) -> int:
     if c.provedor == "openrouter":
         linha("openrouter" in cf.listar(), "chave do OpenRouter no cofre")
     if c.provedor in ("claude", "codex"):
-        var = f"INTELECTO_{c.provedor.upper()}_BIN"
-        achou = os.environ.get(var) or shutil.which(c.provedor)
-        linha(bool(achou), f"CLI `{c.provedor}` instalada ({achou}); o login é o da sua assinatura" if achou else
-              f"CLI `{c.provedor}` não encontrada no PATH (ou em {var}): instale e faça login")
+        from .provedores import criar as criar_provedor
+        try:
+            prov = criar_provedor(c)
+            linha(True, f"CLI `{c.provedor}` instalada ({prov.bin})")
+            linha(True, f"login do `{c.provedor}` pela {prov.conferir_login()}")
+        except ErroProvedor as e:
+            linha(False, str(e))
     if c.executor == "caixa":
         linha(shutil.which("docker") is not None, "Docker instalado (executor caixa)")
     if c.telegram_donos:

@@ -101,7 +101,7 @@ Moral: the number only counts when the machine is free, and the small model did 
 
 ## Through your subscription: Claude Code or Codex (v2.4)
 
-If you already pay for Claude (Pro/Max) or ChatGPT (Plus/Pro), INTELECTO can think with it, without an API key or a GPU. It calls the CLI you already use while logged in (`claude -p` or `codex exec`) with its tools turned off: the CLI only thinks and responds with a JSON requesting INTELECTO's tools, and the INTELECTO loop continues to execute them, with the lock, approval, and working directory. API key variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) are removed from the CLI environment so the account in use is always the subscription account.
+If you already pay for Claude (Pro/Max) or ChatGPT (Plus/Pro), INTELECTO can think with it, without an API key or a GPU. It calls the CLI you already use while logged in (`claude -p` or `codex exec`) with its tools turned off: the CLI only thinks and responds with a JSON requesting INTELECTO's tools, and the INTELECTO loop continues to execute them, with the lock, approval, and working directory. API key variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) are removed from the CLI environment so the account in use is always the subscription account. Before thinking, it checks that the CLI is logged in through the subscription (claude.ai or ChatGPT) and refuses API accounts.
 
 ```
 python3 -m intelecto configurar          # Brain: claude or codex
@@ -167,7 +167,7 @@ All assistant data is stored in `~/.intelecto2/` (change it with `INTELECTO_HOME
 | Local Ollama | live with `qwen3.6:35b-a3b`: stored “my name is Nei and I live in Porto Alegre” and recalled it in a later run. `llama3.2` (3B) rarely uses the tools on its own; since v2.0.1, "lembre que …" (remember that…) is saved directly by the assistant, and llama3.2 remembered too (13/11/2026). |
 | Box executor | live, Docker 28: sees only the workspace folder, can’t see your terminal’s environment variables, no internet |
 | OpenRouter and Telegram | against local fake servers (request format, key in header, owner filter, approval via /sim). **Not tested live**: they depend on your key and bot. |
-| claude and codex (subscription) | live on 11/26/2026 (Claude Code 2.1.332 with sonnet, Codex 0.172.0): both requested `salvar_memoria` and `listar_arquivos`; INTELECTO executed them and recorded them in the audit log. Plus 12 tests against fake CLIs. |
+| claude and codex (subscription) | live on 11/26/2026 (Claude Code 2.1.332 with sonnet, Codex 0.172.0): both requested `salvar_memoria` and `listar_arquivos`; INTELECTO executed them and recorded them in the audit log. Plus 15 tests against fake CLIs. |
 | macOS | not tested (the launchd service and machine ID via `ioreg` are in the code) |
 
 ## How caixa-do-agente improves your project

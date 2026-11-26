@@ -106,7 +106,7 @@ Moral: o número só vale com a máquina livre, e o modelo pequeno foi bem em ta
 
 ## Pela sua assinatura: Claude Code ou Codex (v2.4)
 
-Se você já paga o Claude (Pro/Max) ou o ChatGPT (Plus/Pro), o INTELECTO pode pensar com ele, sem chave de API e sem GPU. Ele chama a CLI que você já usa logada (`claude -p` ou `codex exec`) com as ferramentas dela desligadas: a CLI só pensa e responde num JSON pedindo as ferramentas do INTELECTO, e quem executa continua sendo o laço do INTELECTO, com a trava, a aprovação e a pasta de trabalho. As variáveis de chave de API (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) são tiradas do ambiente da CLI, para que a conta usada seja sempre a da assinatura.
+Se você já paga o Claude (Pro/Max) ou o ChatGPT (Plus/Pro), o INTELECTO pode pensar com ele, sem chave de API e sem GPU. Ele chama a CLI que você já usa logada (`claude -p` ou `codex exec`) com as ferramentas dela desligadas: a CLI só pensa e responde num JSON pedindo as ferramentas do INTELECTO, e quem executa continua sendo o laço do INTELECTO, com a trava, a aprovação e a pasta de trabalho. As variáveis de chave de API (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) são tiradas do ambiente da CLI, para que a conta usada seja sempre a da assinatura. Antes de pensar, ele confere que a CLI está logada pela assinatura (claude.ai ou ChatGPT) e recusa conta de API.
 
 ```
 python3 -m intelecto configurar          # Cérebro: claude ou codex
@@ -173,7 +173,7 @@ Tudo do assistente fica em `~/.intelecto2/` (troque com `INTELECTO_HOME`): `conf
 | Ollama local | ao vivo com `qwen3.6:35b-a3b`: guardou "meu nome é Nei e moro em Porto Alegre" e lembrou numa execução seguinte. Com `llama3.2` (3B) quase não usa as ferramentas sozinho; desde a v2.0.1, "lembre que …" é guardado direto pelo assistente, e o llama3.2 também lembrou (13/11/2026). |
 | Executor caixa | ao vivo, Docker 28: vê só a pasta de trabalho, não vê as variáveis do seu terminal, sem internet |
 | OpenRouter e Telegram | contra servidores falsos locais (formato dos pedidos, chave no cabeçalho, filtro de dono, aprovação por /sim). **Não testados ao vivo**: dependem da sua chave e do seu bot. |
-| claude e codex (assinatura) | ao vivo em 26/11/2026 (Claude Code 2.1.332 com sonnet, Codex 0.172.0): os dois pediram `salvar_memoria` e `listar_arquivos`, o INTELECTO executou e registrou na auditoria. Mais 12 testes contra CLIs falsas. |
+| claude e codex (assinatura) | ao vivo em 26/11/2026 (Claude Code 2.1.332 com sonnet, Codex 0.172.0): os dois pediram `salvar_memoria` e `listar_arquivos`, o INTELECTO executou e registrou na auditoria. Mais 15 testes contra CLIs falsas. |
 | macOS | não testado (o serviço launchd e o id da máquina pelo `ioreg` estão no código) |
 
 ## Como a caixa-do-agente melhora o seu projeto

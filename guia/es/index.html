@@ -415,11 +415,11 @@
   <p class="sub">Probado el 12/11/2026 en una computadora Linux. Lo que no se probó en vivo está indicado.</p>
   <div class="tabwrap"><table class="tab">
     <tr><th>Parte</th><th>Cómo se probó</th></tr>
-    <tr><td>Ciclo, memoria, herramientas, bloqueo, aprobación, bóveda y auditoría</td><td>128 pruebas automáticas; todas pasan</td></tr>
+    <tr><td>Ciclo, memoria, herramientas, bloqueo, aprobación, bóveda y auditoría</td><td>131 pruebas automáticas; todas pasan</td></tr>
     <tr><td>IA local (Ollama)</td><td>En vivo con el modelo qwen3.6: guardó "mi nombre es Nei y vivo en Porto Alegre" y, en una conversación nueva, respondió "Tu nombre es Nei y vives en Porto Alegre". Con llama3.2 (modelo pequeño) casi no usa las herramientas por sí solo, pero desde la versión 2.0.1 todo lo que empieza con "lembre que" (recuerda que) se guarda directamente, y también recordó el nombre y la ciudad.</td></tr>
     <tr><td>Caja (comando en un contenedor)</td><td>En vivo: solo ve la carpeta de trabajo, no ve las variables de tu terminal y no tiene internet</td></tr>
     <tr><td>OpenRouter y Telegram</td><td>Contra servidores de prueba en la misma computadora (formato, clave, filtro de propietario, aprobación por /sim). <strong>No se probaron en vivo</strong>: dependen de tu clave y de tu bot.</td></tr>
-    <tr><td>Claude Code y Codex (suscripción)</td><td>En vivo el 26/11/2026: ambos solicitaron guardar un recuerdo y listar la carpeta de trabajo; INTELECTO lo ejecutó y registró todo. También se hicieron 12 pruebas con CLIs falsas.</td></tr>
+    <tr><td>Claude Code y Codex (suscripción)</td><td>En vivo el 26/11/2026: ambos solicitaron guardar un recuerdo y listar la carpeta de trabajo; INTELECTO lo ejecutó y registró todo. También se hicieron 15 pruebas con CLIs falsas.</td></tr>
     <tr><td>macOS</td><td>No se probó. El servicio de macOS y la clave de la bóveda basada en el número de la máquina están en el código.</td></tr>
   </table></div>
 </div></section>
@@ -438,7 +438,7 @@
   <div class="grid g3">
     <div class="card"><h3>🐍 python3 -m intelecto</h3><p>Una línea de comandos con 8 subcomandos: conversar, demo, telegram, configurar, cofre, memoria, auditoría y verificar.</p></div>
     <div class="card"><h3>🗂️ ~/.intelecto2/</h3><p>Todo el asistente está en una carpeta: config, memoria, identidad, carpeta de trabajo, auditoría y bóveda. Cámbiala con <code>INTELECTO_HOME</code>.</p></div>
-    <div class="card"><h3>✅ 128 pruebas</h3><p><code>python3 -m pytest -q</code>. Ninguna prueba llama a una API real.</p></div>
+    <div class="card"><h3>✅ 131 pruebas</h3><p><code>python3 -m pytest -q</code>. Ninguna prueba llama a una API real.</p></div>
   </div>
 </div></section>
 

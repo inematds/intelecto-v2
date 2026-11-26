@@ -1,7 +1,7 @@
 """Assinatura: o cérebro é o Claude Code (`claude -p`) ou o Codex (`codex exec`) que você já usa logado.
 
 Sem chave de API e sem GPU: a conta é a sua assinatura (Claude Pro/Max ou ChatGPT Plus/Pro).
-A CLI só PENSA: as ferramentas, o shell, o MCP e os hooks dela ficam desligados e ela responde num JSON com o texto
+A CLI só PENSA: as ferramentas, o shell, o MCP, os hooks e as skills dela ficam desligados e ela responde num JSON com o texto
 e as ferramentas do INTELECTO que quer chamar. Quem executa continua sendo o laço do
 INTELECTO, com a trava, a aprovação e a pasta de trabalho de sempre.
 
@@ -13,6 +13,7 @@ import asyncio
 import json
 import os
 import signal
+import subprocess
 import shutil
 import tempfile
 import uuid
@@ -50,8 +51,10 @@ def montar(mensagens, ferramentas) -> tuple:
     sistema = [PROTOCOLO, _ferramentas(ferramentas)]
     conversa = []
     for m in mensagens:
-        if m.papel == "system":
+        if m.papel == "system" and not conversa:
             sistema.append(m.texto or "")
+        elif m.papel == "system":          # aviso no meio da conversa (limite de rodadas, fato já guardado…)
+            conversa.append({"papel": "aviso_intelecto", "texto": m.texto or ""})
         elif m.papel == "user":
             conversa.append({"papel": "usuario", "texto": m.texto or ""})
         elif m.papel == "assistant":
@@ -67,22 +70,21 @@ def montar(mensagens, ferramentas) -> tuple:
 
 
 def ler_resposta(bruto: str) -> Resposta:
-    """Extrai o JSON da resposta. Se não vier JSON, o texto inteiro vira a resposta (sem ferramenta)."""
+    """Aceita só a resposta que é INTEIRA o objeto JSON combinado (com ou sem cerca de código).
+
+    Um JSON no meio de um texto (por exemplo citado de um resultado de ferramenta) nunca vira
+    chamada de ferramenta: aí o texto inteiro volta como resposta, sem ferramenta.
+    """
     t = (bruto or "").strip()
-    if t.startswith("```"):
-        t = t.strip("`")
-        t = t[t.find("\n") + 1:] if "\n" in t else t
-    dados, dec, i = None, json.JSONDecoder(), t.find("{")
-    while i != -1:
-        try:
-            v, _ = dec.raw_decode(t, i)
-            if isinstance(v, dict) and {"texto", "chamadas"} & v.keys():
-                dados = v
-                break
-        except json.JSONDecodeError:
-            pass
-        i = t.find("{", i + 1)
-    if dados is None:
+    if t.startswith("```") and t.endswith("```"):
+        t = t[3:-3].strip()
+        if t[:4].lower() == "json":
+            t = t[4:].strip()
+    try:
+        dados = json.loads(t)
+    except json.JSONDecodeError:
+        dados = None
+    if not isinstance(dados, dict) or not ({"texto", "chamadas"} & dados.keys()):
         return Resposta(texto=(bruto or "").strip())
     chamadas = []
     for c in dados.get("chamadas") or []:
@@ -137,6 +139,15 @@ class _PelaAssinatura(Provedor):
     def _modelo(self) -> list:
         return [] if self.modelo.lower() in SEM_MODELO else ["--model", self.modelo]
 
+    def conferir_login(self) -> str:
+        """Diz como a CLI está logada; levanta ErroProvedor se não for a assinatura. Não chama modelo."""
+        raise NotImplementedError
+
+    async def _garantir_login(self) -> None:
+        if not getattr(self, "_login_ok", False):
+            await asyncio.to_thread(self.conferir_login)
+            self._login_ok = True
+
 
 class ClaudeAssinatura(_PelaAssinatura):
     """Claude Code em modo `-p`, ferramentas dele desligadas, sem MCP, sem hooks, sem gravar sessão."""
@@ -147,14 +158,31 @@ class ClaudeAssinatura(_PelaAssinatura):
                   "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY")
     como_logar = "rode `claude` uma vez e entre com a sua conta"
 
+    def conferir_login(self) -> str:
+        """`claude auth status --json`: só passa login do claude.ai (assinatura), nunca conta de API."""
+        try:
+            r = subprocess.run([self.bin, "auth", "status", "--json"], capture_output=True, text=True, timeout=60,
+                               env=_ambiente(self.chaves_api), stdin=subprocess.DEVNULL)
+            d = json.loads(r.stdout)
+        except (OSError, subprocess.TimeoutExpired, ValueError) as e:
+            raise ErroProvedor(f"não consegui conferir o login do claude: {e}") from e
+        if not isinstance(d, dict) or not d.get("loggedIn"):
+            raise ErroProvedor("o claude não está logado: " + self.como_logar)
+        if d.get("authMethod") != "claude.ai" or d.get("apiProvider", "firstParty") != "firstParty":
+            raise ErroProvedor(f"o claude está logado por {d.get('authMethod')}/{d.get('apiProvider')}, não pela "
+                               "assinatura: rode `claude auth login` e entre com a conta do claude.ai")
+        return f"assinatura {d.get('subscriptionType') or 'claude.ai'}"
+
     async def conversar(self, mensagens, ferramentas=None) -> Resposta:
+        await self._garantir_login()
         sistema, conversa = montar(mensagens, ferramentas)
         with tempfile.TemporaryDirectory(prefix="intelecto-claude-") as pasta:
             arq = os.path.join(pasta, "sistema.txt")       # arquivo, não argumento: prompt grande não estoura o exec
             with open(arq, "w", encoding="utf-8") as f:
                 f.write(sistema)
             cmd = [self.bin, "-p", "--output-format", "json", "--tools", "", "--strict-mcp-config",
-                   "--no-session-persistence", "--setting-sources", "", "--system-prompt-file", arq, *self._modelo()]
+                   "--no-session-persistence", "--setting-sources", "", "--safe-mode", "--disable-slash-commands",
+                   "--system-prompt-file", arq, *self._modelo()]
             rc, out, err = await _rodar(cmd, conversa, _ambiente(self.chaves_api), pasta, self.tempo)
         try:
             d = json.loads(out)
@@ -180,22 +208,26 @@ class CodexAssinatura(_PelaAssinatura):
     chaves_api = ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL")
     DESLIGAR = ("shell_tool", "unified_exec", "hooks", "apps", "plugins", "browser_use", "browser_use_external",
                 "computer_use", "image_generation", "multi_agent", "view_image", "in_app_browser",
-                "in_app_local_automation", "skill_search", "goals")
+                "in_app_local_automation", "skill_search", "goals", "code_mode_host", "tool_suggest", "sleep_tool",
+                "mentions_v2")
 
-    def _login_chatgpt(self) -> None:
+    def conferir_login(self) -> str:
         """Recusa rodar se o Codex estiver logado com chave de API: aqui é só assinatura."""
         home = os.path.expanduser(os.environ.get("CODEX_HOME") or "~/.codex")
         try:
-            modo = json.load(open(os.path.join(home, "auth.json"), encoding="utf-8")).get("auth_mode")
-        except (OSError, ValueError):
+            with open(os.path.join(home, "auth.json"), encoding="utf-8") as f:
+                modo = json.load(f).get("auth_mode")
+        except (OSError, ValueError, AttributeError):
             modo = None
         if modo != "chatgpt":
-            raise ErroProvedor(f"o Codex não está logado pela assinatura do ChatGPT (auth_mode={modo}): "
+            raise ErroProvedor(f"o Codex não está logado pela assinatura do ChatGPT (auth_mode={modo}, lido de "
+                               f"{home}/auth.json; credencial só no chaveiro do sistema não é aceita): "
                                "rode `codex login` e escolha entrar com o ChatGPT")
+        return "assinatura ChatGPT"
     como_logar = "rode `codex login` e entre com a sua conta do ChatGPT"
 
     async def conversar(self, mensagens, ferramentas=None) -> Resposta:
-        self._login_chatgpt()
+        await self._garantir_login()
         sistema, conversa = montar(mensagens, ferramentas)
         desligar = [x for f in self.DESLIGAR for x in ("--disable", f)]
         with tempfile.TemporaryDirectory(prefix="intelecto-codex-") as pasta:
@@ -203,9 +235,13 @@ class CodexAssinatura(_PelaAssinatura):
             cmd = [self.bin, "exec", "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "--color", "never",
                    "--ignore-user-config", "--ignore-rules", *desligar,
                    "-c", 'forced_login_method="chatgpt"', "-c", 'web_search="disabled"',
+                   "-c", 'approval_policy="never"', "-c", "project_doc_max_bytes=0",
                    "-o", saida, *(["-m", self.modelo] if self._modelo() else []), "-"]
             rc, out, err = await _rodar(cmd, f"{sistema}\n\n---\n\n{conversa}", _ambiente(self.chaves_api), pasta, self.tempo)
-            texto = open(saida, encoding="utf-8").read() if os.path.isfile(saida) else ""
+            texto = ""
+            if os.path.isfile(saida):
+                with open(saida, encoding="utf-8") as f:
+                    texto = f.read()
         if rc != 0 or not texto.strip():
             raise ErroProvedor(f"codex saiu com código {rc}: {(err or out).strip()[-300:]}")
         return ler_resposta(texto)
