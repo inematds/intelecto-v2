@@ -173,7 +173,7 @@ Tudo do assistente fica em `~/.intelecto2/` (troque com `INTELECTO_HOME`): `conf
 | Ollama local | ao vivo com `qwen3.6:35b-a3b`: guardou "meu nome é Nei e moro em Porto Alegre" e lembrou numa execução seguinte. Com `llama3.2` (3B) quase não usa as ferramentas sozinho; desde a v2.0.1, "lembre que …" é guardado direto pelo assistente, e o llama3.2 também lembrou (13/11/2026). |
 | Executor caixa | ao vivo, Docker 28: vê só a pasta de trabalho, não vê as variáveis do seu terminal, sem internet |
 | OpenRouter e Telegram | contra servidores falsos locais (formato dos pedidos, chave no cabeçalho, filtro de dono, aprovação por /sim). **Não testados ao vivo**: dependem da sua chave e do seu bot. |
-| claude e codex (assinatura) | ao vivo em 26/11/2026 (Claude Code 2.1.332 com sonnet, Codex 0.172.0): os dois pediram `salvar_memoria` e `listar_arquivos`, o INTELECTO executou e registrou na auditoria. Mais 8 testes contra CLIs falsas. |
+| claude e codex (assinatura) | ao vivo em 26/11/2026 (Claude Code 2.1.332 com sonnet, Codex 0.172.0): os dois pediram `salvar_memoria` e `listar_arquivos`, o INTELECTO executou e registrou na auditoria. Mais 12 testes contra CLIs falsas. |
 | macOS | não testado (o serviço launchd e o id da máquina pelo `ioreg` estão no código) |
 
 ## Como a caixa-do-agente melhora o seu projeto

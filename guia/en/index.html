@@ -416,11 +416,11 @@
   <p class="sub">Tested on 11/12/2026 on a Linux computer. Anything not tested live is stated here.</p>
   <div class="tabwrap"><table class="tab">
     <tr><th>Part</th><th>How it was tested</th></tr>
-    <tr><td>Loop, memory, tools, guardrail, approval, vault, and audit log</td><td>124 automated tests, all passing</td></tr>
+    <tr><td>Loop, memory, tools, guardrail, approval, vault, and audit log</td><td>128 automated tests, all passing</td></tr>
     <tr><td>Local AI (Ollama)</td><td>Live with the qwen3.6 model: it saved “my name is Nei and I live in Porto Alegre” and, in a new conversation, replied “Your name is Nei and you live in Porto Alegre.” With llama3.2 (a small model), it rarely uses the tools on its own, but since version 2.0.1 anything starting with "lembre que" (remember that) is saved directly, and it also remembered the name and city.</td></tr>
     <tr><td>Sandbox (command in a container)</td><td>Live: it can only see the workspace folder, can’t see your terminal’s environment variables, and has no internet access</td></tr>
     <tr><td>OpenRouter and Telegram</td><td>Against test servers on the same computer (format, key, owner filter, approval with /yes). <strong>Not tested live</strong>: they require your key and bot.</td></tr>
-    <tr><td>Claude Code and Codex (subscription)</td><td>Live on 11/26/2026: both requested that a memory be saved and the working directory listed, and INTELECTO executed and recorded everything. Also 8 tests with fake CLIs.</td></tr>
+    <tr><td>Claude Code and Codex (subscription)</td><td>Live on 11/26/2026: both requested that a memory be saved and the working directory listed, and INTELECTO executed and recorded everything. Also 12 tests with fake CLIs.</td></tr>
     <tr><td>macOS</td><td>Not tested. The macOS service and the vault key based on the machine’s number are in the code.</td></tr>
   </table></div>
 </div></section>
@@ -439,7 +439,7 @@
   <div class="grid g3">
     <div class="card"><h3>🐍 python3 -m intelecto</h3><p>A command-line interface with 8 subcommands: chat, demo, telegram, configure, vault, memory, audit, and check.</p></div>
     <div class="card"><h3>🗂️ ~/.intelecto2/</h3><p>Everything for the assistant lives in one folder: config, memory, identity, workspace, audit log, and vault. Change it with <code>INTELECTO_HOME</code>.</p></div>
-    <div class="card"><h3>✅ 124 tests</h3><p><code>python3 -m pytest -q</code>. No test calls a real API.</p></div>
+    <div class="card"><h3>✅ 128 tests</h3><p><code>python3 -m pytest -q</code>. No test calls a real API.</p></div>
   </div>
 </div></section>
 
