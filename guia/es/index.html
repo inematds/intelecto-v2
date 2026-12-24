@@ -252,7 +252,7 @@
   .cls.ok{color:#22c55e;border-color:#22c55e55} .cls.ask{color:var(--amb);border-color:var(--amb)} .cls.no{color:#ef4444;border-color:#ef444455}
   .nota{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:14px 0}
   .nota b{font:800 2.6rem Sora,sans-serif} .nota .de{color:#ef4444} .nota .para{color:#22c55e} .nota .arr{color:var(--mut);font-size:1.6rem}
-</style>
+/* lista do kit (D41) */.duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}@media(max-width:820px){.duas{grid-template-columns:1fr}}.bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}.lista{list-style:none;margin:0;padding:0}.lista li{padding:12px 0;border-top:1px solid var(--line)}.lista li:first-child{border-top:none}.lista strong{font-weight:600;display:block}.lista span{color:var(--mut);font-size:.97rem}</style>
 </head>
 <body>
 
@@ -297,7 +297,7 @@
 </header>
 
 <section id="resumo" class="resumo"><div class="wrap">
-  <span class="chip">En resumen</span>
+  <span class="kicker chip">Para qué sirve este kit</span>
   <p>Quieres un asistente de IA solo para ti, que recuerde tus cosas, pero no quieres entregar tus datos ni dejar una IA suelta en la computadora. <strong>INTELECTO v2</strong> es un asistente personal gratis que instalas en tu computadora y con el que conversas por la terminal o por Telegram. Piensa con una IA que funciona en tu máquina (Ollama, sin costo) o en la nube, guarda recuerdos, solo accede a una carpeta de trabajo y pide tu aprobación antes de ejecutar cualquier comando que no sea solo de lectura. Necesitas Python 3.10 o más reciente; no hace falta nada más.</p>
   <figure style="margin:22px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px -30px #000"><img src="../assets/banner-grade-es.jpg" alt="INTELECTO v2: habla por la terminal y por Telegram, piensa con IA local gratis, recuerda lo que le contaste, pide aprobación antes de hacer algo peligroso, guarda contraseñas cifradas y ejecuta comandos en una caja sin internet" loading="lazy" style="width:100%;display:block"></figure>
 </div></section><section id="video" data-gv-secao><div class="wrap"><p style="font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--amb,var(--fill,#FACC15));margin:0 0 6px">Videos</p><h2>Mira el proyecto en video</h2>
@@ -458,6 +458,59 @@
     <span>Ejecutor local o caja</span><span class="arr">→</span>
     <span>Respuesta + auditoría</span>
   </div>
+</div></section>
+
+<section id="custos"><style>#custos .cu-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:24px}#custos .cu-c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}#custos .cu-c h3{margin:0 0 8px;font-size:1.05rem}#custos .cu-c p{margin:0;color:var(--mut)}#custos .cu-t{margin-top:24px;border:1px solid var(--line);border-radius:14px;overflow:hidden}#custos table{width:100%;min-width:0;border-collapse:collapse;margin:0}#custos th,#custos td{text-align:left;vertical-align:top;padding:12px 14px;border:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#custos tr:last-child td{border-bottom:0}#custos td:nth-child(n+3){color:var(--mut)}#custos .cu-n{margin-top:16px;color:var(--mut)}@media(max-width:640px){#custos tr:first-child{display:none}#custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}#custos tr:last-child{border-bottom:0}#custos td{display:block;padding:2px 0;border:0}#custos td:first-child{font-weight:700}#custos td:nth-child(n+3)::before{content:attr(data-l) ': ';font-weight:600}}#custos code{display:inline-block;max-width:100%;overflow-wrap:anywhere}</style><div class="wrap">
+<span class="kicker chip">Cuánto cuesta</span>
+<h2>Qué es gratis y qué gasta IA</h2>
+<p class="sub">La guía, el kit y el programa son gratis. Con la IA funcionando en tu computadora, no hay cobro por uso, pero la máquina tiene que aguantar la carga. Si prefieres, usa la suscripción de Claude o de ChatGPT que ya pagas, o OpenRouter, que es de pago: revisa el precio en el sitio oficial.</p>
+<div class="cu-g">
+<div class="cu-c"><h3>🧠 IA</h3><p>Piensa y responde a tus mensajes. Con la suscripción de Claude o de ChatGPT, cada respuesta gasta el límite de tu plan. Con la IA local, no gasta.</p></div>
+<div class="cu-c"><h3>⚙️ Programa, sin IA</h3><p>Memoria, archivos, bloqueo de comandos, aprobación, bóveda y demostración funcionan en tu computadora, sin gastar IA.</p></div>
+<div class="cu-c"><h3>🔌 Servicio externo</h3><p>OpenRouter es opcional y puede cobrar por uso. Telegram también es opcional, y el kit solo lo usa para intercambiar mensajes.</p></div>
+</div>
+<div class="cu-t"><table>
+<tr><th>Etapa</th><th>Quién lo hace</th><th>Qué gasta</th><th>Dónde se cambia el modelo</th></tr>
+<tr><td data-l="Etapa">Ver la demostración</td><td data-l="Quién lo hace">⚙️ programa</td><td data-l="Qué gasta">nada</td><td data-l="Dónde se cambia el modelo">no usa modelo</td></tr>
+<tr><td data-l="Etapa">Configurar y elegir el cerebro</td><td data-l="Quién lo hace">🙋 tú</td><td data-l="Qué gasta">nada</td><td data-l="Dónde se cambia el modelo"><code>modelo</code></td></tr>
+<tr><td data-l="Etapa">Conversar con la IA local (Ollama)</td><td data-l="Quién lo hace">🧠 IA en tu computadora</td><td data-l="Qué gasta">gratis</td><td data-l="Dónde se cambia el modelo"><code>--modelo</code></td></tr>
+<tr><td data-l="Etapa">Conversar con la suscripción de Claude o de ChatGPT (opcional)</td><td data-l="Quién lo hace">🧠 IA de tu suscripción</td><td data-l="Qué gasta">límite de tu plan</td><td data-l="Dónde se cambia el modelo"><code>--modelo</code></td></tr>
+<tr><td data-l="Etapa">Conversar por la nube de OpenRouter (opcional)</td><td data-l="Quién lo hace">🔌 API de OpenRouter</td><td data-l="Qué gasta">puede cobrar por uso</td><td data-l="Dónde se cambia el modelo"><code>--modelo</code></td></tr>
+<tr><td data-l="Etapa">Intercambiar mensajes por Telegram (opcional)</td><td data-l="Quién lo hace">🔌 API de Telegram</td><td data-l="Qué gasta">solo la IA que elegiste</td><td data-l="Dónde se cambia el modelo"><code>modelo</code></td></tr>
+<tr><td data-l="Etapa">Medir los aciertos del asistente (opcional)</td><td data-l="Quién lo hace">🧠 IA que elegiste</td><td data-l="Qué gasta">igual que conversar, en 8 tareas</td><td data-l="Dónde se cambia el modelo"><code>--modelo</code></td></tr>
+<tr><td data-l="Etapa">Pedir nuevas funciones a Claude Code o a Codex (opcional)</td><td data-l="Quién lo hace">🧠 IA de tu suscripción</td><td data-l="Qué gasta">límite de tu plan</td><td data-l="Dónde se cambia el modelo">el modelo de la sesión abierta</td></tr>
+</table></div>
+<p class="cu-n">El cerebro (<code>provedor</code>) y el <code>modelo</code> están en el archivo <code>config.json</code>, en la carpeta <code>~/.intelecto2</code>. Una solicitud que usa herramientas puede llamar a la IA más de una vez y gastar más.</p>
+</div></section>
+
+<section id="kit"><div class="wrap">
+<span class="kicker chip">Qué incluye el kit</span>
+<h2>Todo lo que recibes, en una lista</h2>
+<p class="sub">Este kit te ayuda a tener un asistente de IA en tu computadora, que recuerda lo que le cuentas y pide tu aprobación antes de ejecutar comandos que no sean solo de lectura. Para eso, recibes todo lo que está en la lista de abajo. El kit es gratis y se queda en tu computadora, con Python 3.10 o más reciente; la IA en la nube o por suscripción sigue el plan de cada servicio.</p>
+<div class="duas">
+<div class="bloco">
+<h3>Las piezas del asistente</h3>
+<ul class="lista sim">
+<li><div><strong>Conversación por la terminal y por Telegram</strong><span>recibe tus mensajes y responde; en Telegram, solo conversa con las cuentas que tú autorices.</span></div></li>
+<li><div><strong>Elección del cerebro</strong><span>conecta el asistente a una IA local (Ollama), a la nube (OpenRouter) o a tu suscripción de Claude Code o de Codex.</span></div></li>
+<li><div><strong>Fichas de identidad</strong><span>guardan, en cuatro textos que tú editas, la forma de ser, las reglas, tus datos y los recuerdos iniciales.</span></div></li>
+<li><div><strong>Memoria</strong><span>guarda datos en tu computadora, sin repetir los iguales, y busca los que coinciden con tu pregunta.</span></div></li>
+<li><div><strong>Herramientas de archivos y plugins</strong><span>leen, escriben y listan archivos solo en la carpeta de trabajo; los plugins (extras que se instalan aparte) se suman si los activas.</span></div></li>
+<li><div><strong>Bloqueo, aprobación y registro</strong><span>permite los comandos que solo leen, pide tu aprobación para los demás, rechaza los destructivos que reconoce y anota cada decisión.</span></div></li>
+<li><div><strong>Bóveda y caja aislada</strong><span>cifra tus claves y, si tienes Docker y activas la opción, ejecuta cada comando en un entorno desechable sin internet.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Lo que viene incluido</h3>
+<ul class="lista sim">
+<li><div><strong>Medición del asistente</strong><span>ejecuta 8 tareas fijas, muestra aciertos, tiempo y tokens (fragmentos de texto que la IA procesa) y compara cerebros.</span></div></li>
+<li><div><strong>Funciones avanzadas</strong><span>demuestra tareas largas, rutinas y citas verificadas; son piezas probadas, todavía no conectadas a la conversación.</span></div></li>
+<li><div><strong>5 ejemplos de asistente</strong><span>traen listas para que Claude Code o Codex construyan: Telegram, negocio, programador, uso local y casa con voz.</span></div></li>
+<li><div><strong>Plantillas para iniciar el bot automáticamente</strong><span>inician el bot de Telegram junto con el sistema y lo vuelven a encender si se cae, en Linux o en macOS (este último aún sin probar).</span></div></li>
+<li><div><strong>Pruebas automáticas</strong><span>verifican memoria, bloqueo, bóveda, conexiones y funciones avanzadas; necesitan pytest, un programa de pruebas.</span></div></li>
+</ul>
+</div>
+</div>
 </div></section>
 
 <section id="pre"><div class="wrap">

@@ -121,6 +121,36 @@ starts anyway; and a plugin **never** replaces a built-in tool (`rodar_comando` 
 First plugin: [painel-jarvis](https://github.com/inematds/painel-jarvis) — “what failed today?” returns the
 real status of the machine, services, routines, and sites (`pip install git+https://github.com/inematds/painel-jarvis`).
 
+## How much it costs
+
+The guide, the kit, and the program are free. With AI running on your machine, there's no charge for usage, but your computer has to be able to handle it. If you prefer, use the Claude or ChatGPT subscription you already pay for, or OpenRouter, which is paid: check the price on the official site.
+
+- **🧠 AI:** Thinks and replies to your messages. Through a Claude or ChatGPT subscription, each reply uses up your plan's limit. With local AI, it doesn't.
+- **⚙️ Software, no AI:** Memory, files, command lock, approval, vault, and demo run on your computer, without using any AI.
+- **🔌 External service:** OpenRouter is optional and may charge for usage. Telegram is also optional, and the kit only uses it to exchange messages.
+
+## What’s in the kit
+
+This kit helps you have a personal AI assistant on your computer that remembers what you tell it and asks for your approval before running any command that does more than read. Here’s what you get:
+
+**The parts of the assistant**
+
+- **[Chat in the terminal and on Telegram](intelecto/canais/telegram.py)**: receives your messages and replies; on Telegram, it only talks to the accounts you authorize.
+- **[Choosing the brain](intelecto/provedores)**: connects the assistant to a local AI (Ollama), to the cloud (OpenRouter), or to your Claude Code or Codex subscription.
+- **[Identity files](intelecto/identidade)**: store, in four texts you edit, the personality, the rules, your details, and the initial memories.
+- **[Memory](intelecto/memoria/store.py)**: stores facts on your computer, without repeating duplicates, and retrieves the ones that match your question.
+- **[File tools and plugins](intelecto/ferramentas)**: read, write, and list files only in the workspace; plugins (extras installed separately) are included if you turn them on.
+- **[Guardrail, approval, and log](intelecto/seguranca/trava.py)**: allows commands that only read, asks for your approval for the others, refuses the destructive ones it recognizes, and records every decision.
+- **[Vault and sandbox](intelecto/seguranca)**: encrypts your keys and, if you have Docker and turn the option on, runs each command in a disposable environment with no internet.
+
+**What's included**
+
+- **[Assistant benchmark](intelecto/avaliacao.py)**: runs 8 fixed tasks, shows correct answers, time, and tokens (chunks of text the AI processes), and compares brains.
+- **[Advanced features](intelecto/avancado)**: demonstrates long tasks, routines, and verified citations; these are tested parts, not yet connected to the chat.
+- **[5 assistant examples](exemplos)**: provide lists for Claude Code or Codex to build from: Telegram, business, programmer, local use, and home with voice.
+- **[Templates to start the bot automatically](servico)**: start the Telegram bot with the system and restart it if it crashes, on Linux or macOS (the latter not yet tested).
+- **[Automated tests](tests)**: check memory, guardrail, vault, connections, and advanced features; they require pytest, a testing program.
+
 ## The process, from start to finish
 
 | # | Step | Command | Who |

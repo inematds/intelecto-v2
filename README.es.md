@@ -121,6 +121,36 @@ se inicia igual; y un plugin **nunca** sustituye una herramienta de fábrica (el
 Primer plugin: [painel-jarvis](https://github.com/inematds/painel-jarvis) — «¿qué falló hoy?» responde con el
 estado real de la máquina, los servicios, las rutinas y los sitios (`pip install git+https://github.com/inematds/painel-jarvis`).
 
+## Cuánto cuesta
+
+La guía, el kit y el programa son gratis. Con la IA funcionando en tu computadora, no hay cobro por uso, pero la máquina tiene que aguantar la carga. Si prefieres, usa la suscripción de Claude o de ChatGPT que ya pagas, o OpenRouter, que es de pago: revisa el precio en el sitio oficial.
+
+- **🧠 IA:** Piensa y responde a tus mensajes. Con la suscripción de Claude o de ChatGPT, cada respuesta gasta el límite de tu plan. Con la IA local, no gasta.
+- **⚙️ Programa, sin IA:** Memoria, archivos, bloqueo de comandos, aprobación, bóveda y demostración funcionan en tu computadora, sin gastar IA.
+- **🔌 Servicio externo:** OpenRouter es opcional y puede cobrar por uso. Telegram también es opcional, y el kit solo lo usa para intercambiar mensajes.
+
+## Qué incluye el kit
+
+Este kit te ayuda a tener un asistente de IA en tu computadora, que recuerda lo que le cuentas y pide tu aprobación antes de ejecutar comandos que no sean solo de lectura. Para eso, recibes lo siguiente:
+
+**Las piezas del asistente**
+
+- **[Conversación por la terminal y por Telegram](intelecto/canais/telegram.py)**: recibe tus mensajes y responde; en Telegram, solo conversa con las cuentas que tú autorices.
+- **[Elección del cerebro](intelecto/provedores)**: conecta el asistente a una IA local (Ollama), a la nube (OpenRouter) o a tu suscripción de Claude Code o de Codex.
+- **[Fichas de identidad](intelecto/identidade)**: guardan, en cuatro textos que tú editas, la forma de ser, las reglas, tus datos y los recuerdos iniciales.
+- **[Memoria](intelecto/memoria/store.py)**: guarda datos en tu computadora, sin repetir los iguales, y busca los que coinciden con tu pregunta.
+- **[Herramientas de archivos y plugins](intelecto/ferramentas)**: leen, escriben y listan archivos solo en la carpeta de trabajo; los plugins (extras que se instalan aparte) se suman si los activas.
+- **[Bloqueo, aprobación y registro](intelecto/seguranca/trava.py)**: permite los comandos que solo leen, pide tu aprobación para los demás, rechaza los destructivos que reconoce y anota cada decisión.
+- **[Bóveda y caja aislada](intelecto/seguranca)**: cifra tus claves y, si tienes Docker y activas la opción, ejecuta cada comando en un entorno desechable sin internet.
+
+**Lo que viene incluido**
+
+- **[Medición del asistente](intelecto/avaliacao.py)**: ejecuta 8 tareas fijas, muestra aciertos, tiempo y tokens (fragmentos de texto que la IA procesa) y compara cerebros.
+- **[Funciones avanzadas](intelecto/avancado)**: demuestra tareas largas, rutinas y citas verificadas; son piezas probadas, todavía no conectadas a la conversación.
+- **[5 ejemplos de asistente](exemplos)**: traen listas para que Claude Code o Codex construyan: Telegram, negocio, programador, uso local y casa con voz.
+- **[Plantillas para iniciar el bot automáticamente](servico)**: inician el bot de Telegram junto con el sistema y lo vuelven a encender si se cae, en Linux o en macOS (este último aún sin probar).
+- **[Pruebas automáticas](tests)**: verifican memoria, bloqueo, bóveda, conexiones y funciones avanzadas; necesitan pytest, un programa de pruebas.
+
 ## El proceso, de principio a fin
 
 | # | Paso | Comando | Quién |
