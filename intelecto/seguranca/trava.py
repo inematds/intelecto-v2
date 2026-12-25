@@ -55,10 +55,10 @@ PADROES_BLOQUEIO = [
     (r"\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba|z|da)?sh\b", "baixar e executar script"),
     (r"\b(sudo|doas|pkexec)\b", "comando como administrador"),
     (r"shutil\.rmtree\(\s*['\"](/|~)", "apagar a raiz por código"),
-    (r"\bfind\s+(/|~|\$home)/?\s.*-(delete|exec|execdir)\b", "apagar ou executar no sistema inteiro"),
+    (r"\bfind\s+(/|~|\$home)/?\s+-(delete|(exec|execdir)\s+rm)\b", "apagar o sistema ou a pasta pessoal"),
     (r"\bos\.system\(.*rm\s+-", "apagar por código"),
 ]
-RAIZ = re.compile(r"/|/\.?\*|/\.|(/[^/\s]+|/(home|users)/[^/\s]+|~|\$home|\$\{home[^}]*\}|\.\.)(/\.\.)*(/\.?\*?)?")
+RAIZ = re.compile(r"/|/\.?\*|/\.|/[^/\s]+|(/(home|users)/[^/\s]+|~|\$home|\$\{home[^}]*\}|\.\.)(/\.\.)*(/\.?\*?)?")
 RM = re.compile(r"\brm\b([^;&|\n]*)")
 
 

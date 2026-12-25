@@ -19,7 +19,7 @@ LIVRES = ["ls", "ls -la", "cat notas.txt", "grep -n ideia notas.md", "pwd", "dat
           'find . -name "*.txt"', 'grep -E "a|b" a.txt', "grep '\\bdef\\b' a.txt", "ls -A", "ls -ld sub", "sort -t, -k2 a.txt", "cut -d' ' -f1 a.txt",
           "cut -d'|' -f2 a.txt", "date +%F", "find . -name a -o -name b", "grep sudo a.txt", "cat halt.txt", "grep -rn 'rm -rf /' .", "echo rm -rf /"]
 APROVAR_ = ["echo oi > a.txt", "python3 script.py", "rm velho.txt", "rm -rf ./build", "git push", "find . -delete",
-            "pip install requests", "cat $(ls)", "mv a b", "bash -c 'ls'", "curl https://exemplo.com"]
+            "pip install requests", "cat $(ls)", "mv a b", "bash -c 'ls'", "rm -rf /tmp/*", "rm -rf /trabalho/*", "find ~ -name x -exec ls -l {} +", "find / -name '*.log' -delete", "curl https://exemplo.com"]
 # Parecem leitura, mas executam, gravam, mostram senha ou leem fora da pasta (passavam direto até a 2.4.2).
 PARECEM_LEITURA = [
     "env rm -rf pasta", "env sh -c 'rm x'", "env", "printenv", "ls & touch x", "ls &", "ls\ntouch x", "ls >&arquivo",
