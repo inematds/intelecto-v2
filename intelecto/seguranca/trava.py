@@ -1,28 +1,48 @@
 """Trava de comandos: classifica cada comando ANTES de rodar.
 
 Três resultados:
-  livre     — só lê (ls, cat, grep…): roda sem perguntar
+  livre     — só lê, e só dentro da pasta de trabalho (ls, cat, grep…): roda sem perguntar
   aprovar   — qualquer outro: precisa do OK do dono (ver aprovacao.py)
   bloqueado — destrutivo conhecido: nunca roda, nem com OK
 
-Diferente da v1 (lista de palavras proibidas), aqui o padrão é "precisa aprovar":
-só o que está na lista de leitura passa direto. A lista de bloqueio é a segunda rede,
-não a primeira. A rede de verdade é a caixa (executor="caixa").
+O padrão é "precisa aprovar". Para passar direto, o comando tem de cumprir tudo: programa da lista,
+opção conhecida, caminho dentro da pasta de trabalho e nenhum recurso do shell além do `|` entre
+comandos também livres. A lista de bloqueio é a segunda rede, não a primeira. A rede de verdade é
+a caixa (executor="caixa").
 """
+import os
 import re
 import shlex
 from dataclasses import dataclass
 
 LIVRE, APROVAR, BLOQUEADO = "livre", "aprovar", "bloqueado"
 
-# Comandos que só leem. Qualquer coisa fora daqui pede aprovação.
-SO_LEITURA = {
-    "ls", "cat", "head", "tail", "wc", "grep", "pwd", "date", "whoami", "df", "du",
-    "echo", "uname", "file", "stat", "sort", "uniq", "cut", "tr", "basename", "dirname",
-    "true", "env", "printenv", "uptime", "free", "id", "which", "realpath", "nl", "tree",
+# programa → letras aceitas nas opções curtas, opções longas aceitas. Fora disso, pergunta.
+# Ficam de fora de propósito: env (roda outro programa), printenv (mostra senha), tee, xargs, awk, sed.
+_N = "0123456789"
+LEEM = {
+    "ls": ("lahtrS1R", {"--all", "--human-readable"}),
+    "cat": ("nb", {"--number"}),
+    "head": ("nc" + _N, set()),
+    "tail": ("nc" + _N, set()),                      # sem -f, que não termina
+    "wc": ("lwcm", {"--lines", "--words"}),
+    "grep": ("invcwEFrlHhoABC" + _N, {"--ignore-case", "--count"}),   # sem -f e -R, que leem fora da pasta
+    "sort": ("nrufbhk," + _N, set()),                # sem -o, que grava
+    "cut": ("dfcbs,:;-" + _N, set()),
+    "nl": ("", set()),
+    "file": ("bi", set()),
+    "stat": ("", set()),
+    "du": ("shacd" + _N, {"--summarize", "--human-readable"}),
+    "tree": ("adL" + _N, set()),                     # sem -o, que grava
 }
-# Opções que transformam um comando de leitura em escrita/execução.
-OPCOES_PERIGOSAS = {"find": {"-delete", "-exec", "-execdir", "-ok", "-fprint"}}
+# programa → letras aceitas. Não recebem nome de arquivo (uniq a b grava em b).
+SEM_ARQUIVO = {"pwd": "", "whoami": "", "date": "uR", "uptime": "p", "free": "hmg", "df": "hT",
+               "uname": "amrs", "id": "ugn", "uniq": "cdui"}
+# programa → só mexe com o texto que recebe, nunca com arquivo.
+SO_TEXTO = {"echo", "basename", "dirname", "tr", "true"}
+FIND_OK = {"-name", "-iname", "-type", "-maxdepth", "-mindepth", "-size", "-mtime", "-mmin", "-empty", "-print"}
+# Caractere que faz o shell fazer mais do que rodar o programa. O `|` é tratado à parte.
+SHELL = re.compile(r"[;&<>$`(){}\[\]*?~!#\\\n\r]")
 
 # Padrões destrutivos: bloqueados sempre (texto normalizado, minúsculo).
 PADROES_BLOQUEIO = [
@@ -33,11 +53,12 @@ PADROES_BLOQUEIO = [
     (r":\(\)\s*\{\s*:\|:&\s*\};:", "fork bomb"),
     (r"\bchmod\b.*-r.*\b777\b\s+/(\s|$)", "abrir permissão do sistema inteiro"),
     (r"\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba|z|da)?sh\b", "baixar e executar script"),
-    (r"\bsudo\b", "comando como administrador"),
+    (r"\b(sudo|doas|pkexec)\b", "comando como administrador"),
     (r"shutil\.rmtree\(\s*['\"](/|~)", "apagar a raiz por código"),
     (r"\bos\.system\(.*rm\s+-", "apagar por código"),
 ]
-ALVOS_RAIZ = {"/", "/*", "~", "~/", "~/*", "$home", "${home}", "$home/", "..", "../", "/home", "/etc", "/usr", "/var", "/boot"}
+RAIZ = re.compile(r"/|/\*|/\.|/[^/\s]+|/home/[^/\s]+|(~|\$home|\$\{home\})(/\*?)?|\.\.(/\.\.)*(/\*)?")
+RM = re.compile(r"\brm\b([^;&|\n]*)")
 
 
 @dataclass
@@ -46,59 +67,84 @@ class Veredito:
     motivo: str = ""
 
 
-def _segmentos(comando: str) -> list:
-    """Divide em comandos simples: ; && || | e quebra de linha."""
-    partes = re.split(r"\|\||&&|[;|\n]", comando)
-    return [p.strip() for p in partes if p.strip()]
+def _rm_perigoso(baixo: str) -> bool:
+    """Acha o rm em qualquer posição (env rm, bash -c 'rm …', depois de & ou |)."""
+    for m in RM.finditer(baixo):
+        partes = [re.sub(r"/{2,}", "/", p) for p in re.sub(r"['\"()`]", " ", m[1]).split()]
+        recursivo = any(p == "--recursive" or re.fullmatch(r"-[a-z]*r[a-z]*", p) for p in partes)
+        alvos = [p for p in partes if not p.startswith("-")]
+        if recursivo and any(RAIZ.fullmatch(a) or RAIZ.fullmatch(a.rstrip("/")) for a in alvos):
+            return True
+    return False
 
 
-def _rm_perigoso(tokens: list) -> bool:
-    if not tokens or tokens[0] not in ("rm", "/bin/rm", "/usr/bin/rm"):
-        return False
-    recursivo = False
-    alvos = []
-    for t in tokens[1:]:
-        if t.startswith("--"):
-            recursivo |= t in ("--recursive",)
-        elif t.startswith("-") and len(t) > 1:
-            recursivo |= ("r" in t[1:].lower())
-        else:
-            alvos.append(t.lower().rstrip())
-    return recursivo and any(a in ALVOS_RAIZ or a.startswith("/") and a.count("/") == 1 for a in alvos)
+def _dentro(area: str, caminho: str, montada: str = "") -> bool:
+    raiz = os.path.realpath(area)
+    if montada and (caminho + "/").startswith(montada + "/"):   # na caixa, a pasta de trabalho aparece como /trabalho
+        caminho = raiz + caminho[len(montada):]
+    alvo = os.path.realpath(os.path.join(raiz, caminho))      # segue atalho (link) antes de comparar
+    return alvo == raiz or alvo.startswith(raiz + os.sep)
 
 
-def classificar(comando: str) -> Veredito:
-    texto = " ".join((comando or "").split())
-    if not texto:
+def _sem_aspas_simples(texto: str) -> str:
+    """Troca por 'x' o que está entre aspas simples (o shell não mexe ali), sem mudar o tamanho.
+    Com aspas duplas ou barra invertida no comando, a leitura fica ambígua: não troca nada."""
+    if '"' in texto or "\\" in texto or texto.count("'") % 2:
+        return texto
+    return re.sub(r"'[^']*'", lambda m: "x" * len(m[0]), texto)
+
+
+def _so_le(trecho: str, area: str, montada: str) -> str:
+    """Motivo para perguntar, ou "" se o comando simples só lê dentro da pasta."""
+    try:
+        argv = shlex.split(trecho)
+    except ValueError:
+        return "aspas sem fechar"
+    if not argv:
+        return "não entendi o comando"
+    prog, args = argv[0], argv[1:]
+    if prog in SO_TEXTO:
+        return ""
+    if prog in SEM_ARQUIVO:
+        ok = all(len(a) > 1 and a[0] == "-" and set(a[1:]) <= set(SEM_ARQUIVO[prog]) for a in args)
+        return "" if ok else f"{prog} com opção que não conheço"
+    if prog != "find" and prog not in LEEM:
+        return f"'{prog}' não é só leitura"
+    curtas, longas = LEEM.get(prog, ("", FIND_OK))
+    fim_opcoes = False
+    for a in args:
+        if a == "--" and not fim_opcoes:
+            fim_opcoes = True
+        elif a.startswith("-") and len(a) > 1 and not fim_opcoes:
+            if a in longas or (prog == "find" and re.fullmatch(r"-\d+", a)):
+                continue
+            if a.startswith("--") or prog == "find" or not set(a[1:]) <= set(curtas):
+                return f"{prog} com opção que não conheço ({a})"
+        elif not _dentro(area, a, montada):
+            return "lê fora da pasta de trabalho"
+    return ""
+
+
+def classificar(comando: str, area: str = ".", montada: str = "") -> Veredito:
+    """`area` é a pasta de trabalho, onde o comando vai rodar; `montada`, o nome dela dentro da caixa."""
+    bruto = (comando or "").strip()
+    if not bruto:
         return Veredito(BLOQUEADO, "comando vazio")
-    baixo = texto.lower()
+    if "\0" in bruto:
+        return Veredito(BLOQUEADO, "caractere inválido")
+    baixo = " ".join(bruto.lower().split())
     for padrao, motivo in PADROES_BLOQUEIO:
         if re.search(padrao, baixo):
             return Veredito(BLOQUEADO, motivo)
-    pior = LIVRE
-    motivo = ""
-    if "$(" in texto or "`" in texto or re.search(r"(^|[^>])>{1,2}[^&]", texto) or "<(" in texto:
-        pior, motivo = APROVAR, "substituição de comando ou redirecionamento para arquivo"
-    for seg in _segmentos(texto):
-        try:
-            tokens = shlex.split(seg)
-        except ValueError:
-            return Veredito(APROVAR, "aspas sem fechar")
-        if not tokens:
-            continue
-        if _rm_perigoso(tokens):
-            return Veredito(BLOQUEADO, "apagar pasta do sistema ou a pasta pessoal")
-        # interpretador com código na linha: olha o código também
-        if tokens[0] in ("bash", "sh", "zsh", "dash") and "-c" in tokens:
-            interno = tokens[tokens.index("-c") + 1] if tokens.index("-c") + 1 < len(tokens) else ""
-            v = classificar(interno)
-            if v.classe == BLOQUEADO:
-                return v
-            pior, motivo = APROVAR, "shell com código na linha"
-            continue
-        base = tokens[0].rsplit("/", 1)[-1]
-        if base in OPCOES_PERIGOSAS and set(tokens[1:]) & OPCOES_PERIGOSAS[base]:
-            pior, motivo = APROVAR, f"{base} com opção que altera arquivos"
-        elif base not in SO_LEITURA and base not in OPCOES_PERIGOSAS:
-            pior, motivo = APROVAR, f"'{base}' não é só leitura"
-    return Veredito(pior, motivo)
+    if _rm_perigoso(baixo):
+        return Veredito(BLOQUEADO, "apagar pasta do sistema ou a pasta pessoal")
+    mascara = _sem_aspas_simples(bruto)
+    if SHELL.search(mascara):
+        return Veredito(APROVAR, "usa recurso do shell (juntar comandos, redirecionar, substituir, * ou ~)")
+    inicio = 0
+    for fim in [i for i, c in enumerate(mascara) if c == "|"] + [len(bruto)]:
+        motivo = _so_le(bruto[inicio:fim], area, montada)
+        if motivo:
+            return Veredito(APROVAR, motivo)
+        inicio = fim + 1
+    return Veredito(LIVRE)

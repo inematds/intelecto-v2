@@ -15,14 +15,16 @@ async def recusar_sempre(comando: str, motivo: str) -> bool:
 
 
 class Portao:
-    def __init__(self, politica: str = "perigosos", perguntar=None, auditoria=None):
+    def __init__(self, politica: str = "perigosos", perguntar=None, auditoria=None, area: str = ".", montada: str = ""):
         self.politica = politica
         self.perguntar = perguntar or recusar_sempre
         self.auditoria = auditoria
+        self.area = area                     # pasta de trabalho: leitura fora dela pergunta
+        self.montada = montada               # como ela se chama dentro da caixa ("" = sem caixa)
 
     async def decidir(self, comando: str) -> tuple:
         """Devolve (pode_rodar, explicacao)."""
-        v = classificar(comando)
+        v = classificar(comando, self.area, self.montada)
         if v.classe == BLOQUEADO:
             ok, txt = False, f"bloqueado: {v.motivo}"
         elif v.classe == LIVRE and self.politica != "sempre":

@@ -11,6 +11,7 @@ import shutil
 import uuid
 
 MAX_SAIDA = 10 * 1024
+PASTA_NA_CAIXA = "/trabalho"
 
 
 async def _rodar(argv: list, cwd: str, tempo: int, ao_estourar=None) -> tuple:
@@ -68,7 +69,7 @@ class ExecutorCaixa:
             "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
             "--user", f"{os.getuid()}:{os.getgid()}",
             "-e", "HOME=/tmp",                    # nenhuma variável do seu terminal entra
-            "-v", f"{self.area}:/trabalho", "-w", "/trabalho",
+            "-v", f"{self.area}:{PASTA_NA_CAIXA}", "-w", PASTA_NA_CAIXA,
             self.imagem, "sh", "-c", comando,
         ]
 

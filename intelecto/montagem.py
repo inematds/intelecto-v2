@@ -28,7 +28,7 @@ def montar(config=None, perguntar=None, provedor=None) -> Pecas:
     p.cofre = Cofre(c.home)
     p.memorias = Memorias(c.banco)
     p.memorias.semear(os.path.join(c.identidade, "MEMORY.md"))
-    p.portao = Portao(c.aprovacao, perguntar, p.auditoria)
+    p.portao = Portao(c.aprovacao, perguntar, p.auditoria, c.area, ex.PASTA_NA_CAIXA if c.executor == "caixa" else "")
     p.executor = ex.criar(c)
     p.registro = Registro(padrao(p.memorias, c.area, p.portao, p.executor))
     p.avisos_plugins = plugins.carregar(c, p, p.registro)
