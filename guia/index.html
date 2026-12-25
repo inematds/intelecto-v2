@@ -356,11 +356,11 @@
   <h2>Três respostas para cada comando: <span class="amb">roda, pergunta ou recusa</span></h2>
   <p class="sub">Antes de rodar qualquer comando, a trava olha o que ele faz. O padrão é perguntar: só passa direto o que apenas lê.</p>
   <div class="grid g3">
-    <div class="card"><h3><span class="cls ok">roda</span></h3><p>Comandos que só olham: listar arquivos, ler um texto, ver a data, ver o espaço do disco.</p></div>
-    <div class="card"><h3><span class="cls ask">pergunta</span></h3><p>Qualquer outro: gravar, mover, apagar um arquivo, instalar, acessar a internet. Ele pergunta no terminal ou manda "/sim ou /nao" no seu Telegram.</p></div>
+    <div class="card"><h3><span class="cls ok">roda</span></h3><p>Comandos que só olham, e só dentro da pasta de trabalho dele: listar arquivos, ler um texto, ver a data, ver o espaço do disco.</p></div>
+    <div class="card"><h3><span class="cls ask">pergunta</span></h3><p>Qualquer outro: gravar, mover, apagar um arquivo, instalar, acessar a internet, ler algo fora da pasta de trabalho. Ele pergunta no terminal ou manda "/sim ou /nao" no seu Telegram.</p></div>
     <div class="card"><h3><span class="cls no">recusa</span></h3><p>O que destrói: apagar o disco ou a sua pasta pessoal, formatar, desligar a máquina, baixar e executar script. Nem com o seu OK.</p></div>
   </div>
-  <p>A v1 tinha só uma lista de palavras proibidas: <strong>"rm -rf /"</strong> era barrado, mas <strong>"rm -r -f /"</strong> passava. A v2 entende as duas formas e mais 19 variações testadas, e quem não está na lista de leitura precisa da sua aprovação. A lista não é a única proteção: para comando que você não conhece, ligue a caixa.</p>
+  <p>A v1 tinha só uma lista de palavras proibidas: <strong>"rm -rf /"</strong> era barrado, mas <strong>"rm -r -f /"</strong> passava. A v2 entende as duas formas e mais 39 variações testadas, e quem não está na lista de leitura precisa da sua aprovação. A lista não é a única proteção: para comando que você não conhece, ligue a caixa.</p>
 </div></section>
 
 <section id="funciona"><div class="wrap">
@@ -420,7 +420,7 @@
   <p class="sub">Testado em 12/11/2026 num computador Linux. O que não foi testado ao vivo está escrito.</p>
   <div class="tabwrap"><table class="tab">
     <tr><th>Parte</th><th>Como foi testada</th></tr>
-    <tr><td>Loop, memória, ferramentas, trava, aprovação, cofre e auditoria</td><td>131 testes automáticos, todos passando</td></tr>
+    <tr><td>Loop, memória, ferramentas, trava, aprovação, cofre e auditoria</td><td>230 testes automáticos, todos passando</td></tr>
     <tr><td>IA local (Ollama)</td><td>Ao vivo com o modelo qwen3.6: ele guardou "meu nome é Nei e moro em Porto Alegre" e, numa conversa nova, respondeu "Seu nome é Nei e você mora em Porto Alegre". Com o llama3.2 (modelo pequeno) ele quase não usa as ferramentas sozinho, mas desde a versão 2.0.1 tudo o que começa com "lembre que" é guardado direto, e ele também lembrou do nome e da cidade.</td></tr>
     <tr><td>Caixa (comando num container)</td><td>Ao vivo: enxerga só a pasta de trabalho, não vê as variáveis do seu terminal e fica sem internet</td></tr>
     <tr><td>OpenRouter e Telegram</td><td>Contra servidores de teste no próprio computador (formato, chave, filtro de dono, aprovação por /sim). <strong>Não testados ao vivo</strong>: dependem da sua chave e do seu bot.</td></tr>
@@ -443,7 +443,7 @@
   <div class="grid g3">
     <div class="card"><h3>🐍 python3 -m intelecto</h3><p>Uma linha de comando com 8 subcomandos: conversar, demo, telegram, configurar, cofre, memoria, auditoria e verificar.</p></div>
     <div class="card"><h3>🗂️ ~/.intelecto2/</h3><p>Tudo do assistente fica numa pasta: config, memória, identidade, pasta de trabalho, auditoria e cofre. Troque com <code>INTELECTO_HOME</code>.</p></div>
-    <div class="card"><h3>✅ 131 testes</h3><p><code>python3 -m pytest -q</code>. Nenhum teste chama API de verdade.</p></div>
+    <div class="card"><h3>✅ 230 testes</h3><p><code>python3 -m pytest -q</code>. Nenhum teste chama API de verdade.</p></div>
   </div>
 </div></section>
 
@@ -496,7 +496,7 @@
 <li><div><strong>Fichas de identidade</strong><span>guardam, em quatro textos que você edita, o jeito de ser, as regras, os seus dados e as memórias iniciais.</span></div></li>
 <li><div><strong>Memória</strong><span>guarda fatos no seu computador, sem repetir os iguais, e busca os que combinam com a sua pergunta.</span></div></li>
 <li><div><strong>Ferramentas de arquivos e plugins</strong><span>leem, gravam e listam arquivos só na pasta de trabalho; plugins (extras instalados à parte) entram se você ligar.</span></div></li>
-<li><div><strong>Trava, aprovação e registro</strong><span>libera comando que só lê, pede OK para os outros, recusa os destrutivos que reconhece e anota cada decisão.</span></div></li>
+<li><div><strong>Trava, aprovação e registro</strong><span>libera comando que só lê dentro da pasta de trabalho, pede OK para os outros, recusa os destrutivos que reconhece e anota cada decisão.</span></div></li>
 <li><div><strong>Cofre e caixa isolada</strong><span>cifra suas chaves e, se você tiver Docker e ligar a opção, roda cada comando num ambiente descartável sem internet.</span></div></li>
 </ul>
 </div>

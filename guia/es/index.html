@@ -356,11 +356,11 @@
   <h2>Tres respuestas para cada comando: <span class="amb">ejecuta, pregunta o rechaza</span></h2>
   <p class="sub">Antes de ejecutar cualquier comando, el bloqueo revisa lo que hace. La opción predeterminada es preguntar: solo deja pasar directamente lo que se limita a leer.</p>
   <div class="grid g3">
-    <div class="card"><h3><span class="cls ok">ejecuta</span></h3><p>Comandos que solo consultan: listar archivos, leer un texto, ver la fecha o revisar el espacio en disco.</p></div>
-    <div class="card"><h3><span class="cls ask">pregunta</span></h3><p>Cualquier otro: escribir, mover o borrar un archivo, instalar algo o acceder a internet. Te pregunta en la terminal o te manda "/sim o /nao" por Telegram.</p></div>
+    <div class="card"><h3><span class="cls ok">ejecuta</span></h3><p>Comandos que solo miran, y solo dentro de su carpeta de trabajo: listar archivos, leer un texto, ver la fecha, ver el espacio del disco.</p></div>
+    <div class="card"><h3><span class="cls ask">pregunta</span></h3><p>Cualquier otro: guardar, mover, borrar un archivo, instalar, acceder a internet, leer algo fuera de la carpeta de trabajo. Te pregunta en la terminal o te manda "/sim o /nao" por Telegram.</p></div>
     <div class="card"><h3><span class="cls no">rechaza</span></h3><p>Lo que destruye: borrar el disco o tu carpeta personal, formatear, apagar la máquina, descargar y ejecutar un script. Ni siquiera con tu aprobación.</p></div>
   </div>
-  <p>La v1 solo tenía una lista de palabras prohibidas: <strong>"rm -rf /"</strong> se bloqueaba, pero <strong>"rm -r -f /"</strong> pasaba. La v2 entiende ambas formas y otras 19 variantes probadas, y cualquier comando que no esté en la lista de lectura necesita tu aprobación. La lista no es la única protección: activa la caja para ejecutar un comando que no conoces.</p>
+  <p>La v1 solo tenía una lista de palabras prohibidas: <strong>"rm -rf /"</strong> se bloqueaba, pero <strong>"rm -r -f /"</strong> pasaba. La v2 entiende ambas formas y otras 39 variantes probadas, y cualquier comando que no esté en la lista de lectura necesita tu aprobación. La lista no es la única protección: activa la caja para ejecutar un comando que no conoces.</p>
 </div></section>
 
 <section id="funciona"><div class="wrap">
@@ -420,7 +420,7 @@
   <p class="sub">Probado el 12/11/2026 en una computadora Linux. Lo que no se probó en vivo está indicado.</p>
   <div class="tabwrap"><table class="tab">
     <tr><th>Parte</th><th>Cómo se probó</th></tr>
-    <tr><td>Ciclo, memoria, herramientas, bloqueo, aprobación, bóveda y auditoría</td><td>131 pruebas automáticas; todas pasan</td></tr>
+    <tr><td>Ciclo, memoria, herramientas, bloqueo, aprobación, bóveda y auditoría</td><td>230 pruebas automáticas; todas pasan</td></tr>
     <tr><td>IA local (Ollama)</td><td>En vivo con el modelo qwen3.6: guardó "mi nombre es Nei y vivo en Porto Alegre" y, en una conversación nueva, respondió "Tu nombre es Nei y vives en Porto Alegre". Con llama3.2 (modelo pequeño) casi no usa las herramientas por sí solo, pero desde la versión 2.0.1 todo lo que empieza con "lembre que" (recuerda que) se guarda directamente, y también recordó el nombre y la ciudad.</td></tr>
     <tr><td>Caja (comando en un contenedor)</td><td>En vivo: solo ve la carpeta de trabajo, no ve las variables de tu terminal y no tiene internet</td></tr>
     <tr><td>OpenRouter y Telegram</td><td>Contra servidores de prueba en la misma computadora (formato, clave, filtro de propietario, aprobación por /sim). <strong>No se probaron en vivo</strong>: dependen de tu clave y de tu bot.</td></tr>
@@ -443,7 +443,7 @@
   <div class="grid g3">
     <div class="card"><h3>🐍 python3 -m intelecto</h3><p>Una línea de comandos con 8 subcomandos: conversar, demo, telegram, configurar, cofre, memoria, auditoría y verificar.</p></div>
     <div class="card"><h3>🗂️ ~/.intelecto2/</h3><p>Todo el asistente está en una carpeta: config, memoria, identidad, carpeta de trabajo, auditoría y bóveda. Cámbiala con <code>INTELECTO_HOME</code>.</p></div>
-    <div class="card"><h3>✅ 131 pruebas</h3><p><code>python3 -m pytest -q</code>. Ninguna prueba llama a una API real.</p></div>
+    <div class="card"><h3>✅ 230 pruebas</h3><p><code>python3 -m pytest -q</code>. Ninguna prueba llama a una API real.</p></div>
   </div>
 </div></section>
 
@@ -496,7 +496,7 @@
 <li><div><strong>Fichas de identidad</strong><span>guardan, en cuatro textos que tú editas, la forma de ser, las reglas, tus datos y los recuerdos iniciales.</span></div></li>
 <li><div><strong>Memoria</strong><span>guarda datos en tu computadora, sin repetir los iguales, y busca los que coinciden con tu pregunta.</span></div></li>
 <li><div><strong>Herramientas de archivos y plugins</strong><span>leen, escriben y listan archivos solo en la carpeta de trabajo; los plugins (extras que se instalan aparte) se suman si los activas.</span></div></li>
-<li><div><strong>Bloqueo, aprobación y registro</strong><span>permite los comandos que solo leen, pide tu aprobación para los demás, rechaza los destructivos que reconoce y anota cada decisión.</span></div></li>
+<li><div><strong>Bloqueo, aprobación y registro</strong><span>permite el comando que solo lee dentro de la carpeta de trabajo, pide OK para los demás, rechaza los destructivos que reconoce y registra cada decisión.</span></div></li>
 <li><div><strong>Bóveda y caja aislada</strong><span>cifra tus claves y, si tienes Docker y activas la opción, ejecuta cada comando en un entorno desechable sin internet.</span></div></li>
 </ul>
 </div>

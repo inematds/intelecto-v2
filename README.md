@@ -44,7 +44,7 @@ python3 -m intelecto               # conversa no terminal
 | 4 | Cérebro | `provedores/` | Ollama (local), OpenRouter (nuvem), `claude` ou `codex` (a sua assinatura, pela CLI já logada) ou mock (testes). |
 | 5 | Memória | `memoria/store.py` | SQLite + busca FTS5, sem duplicar, acha sem acento. |
 | 6 | Ferramentas | `ferramentas/basicas.py` | Memória, ler/gravar/listar arquivos (só na pasta de trabalho), rodar comando. |
-| 7 | Trava, aprovação e cofre | `seguranca/` | Comando que só lê roda; o resto pede OK; o destrutivo é recusado. Segredos cifrados. Tudo vai para a auditoria. |
+| 7 | Trava, aprovação e cofre | `seguranca/` | Comando que só lê, dentro da pasta de trabalho, roda; o resto pede OK; o destrutivo é recusado. Segredos cifrados. Tudo vai para a auditoria. |
 | 8 | Caixa | `seguranca/executor.py` | Comando num container Docker sem rede, só com a pasta de trabalho. |
 
 ## Monte o seu: a mercearia e 5 exemplos prontos
@@ -145,7 +145,7 @@ Este kit serve para você ter um assistente de IA no seu computador, que lembra 
 - **[Fichas de identidade](intelecto/identidade)**: guardam, em quatro textos que você edita, o jeito de ser, as regras, os seus dados e as memórias iniciais.
 - **[Memória](intelecto/memoria/store.py)**: guarda fatos no seu computador, sem repetir os iguais, e busca os que combinam com a sua pergunta.
 - **[Ferramentas de arquivos e plugins](intelecto/ferramentas)**: leem, gravam e listam arquivos só na pasta de trabalho; plugins (extras instalados à parte) entram se você ligar.
-- **[Trava, aprovação e registro](intelecto/seguranca/trava.py)**: libera comando que só lê, pede OK para os outros, recusa os destrutivos que reconhece e anota cada decisão.
+- **[Trava, aprovação e registro](intelecto/seguranca/trava.py)**: libera comando que só lê dentro da pasta de trabalho, pede OK para os outros, recusa os destrutivos que reconhece e anota cada decisão.
 - **[Cofre e caixa isolada](intelecto/seguranca)**: cifra suas chaves e, se você tiver Docker e ligar a opção, roda cada comando num ambiente descartável sem internet.
 
 **O que vem junto**
@@ -226,6 +226,7 @@ dentro da caixa é pulado) e `0 arquivo(s) mudaram`. Os números do auditor est�
 
 ## Versões
 
+- **v2.4.3** (25/12/2026): trava mais rígida. Até a v2.4.2, alguns comandos que pareciam só leitura rodavam sem perguntar, inclusive os que liam arquivos fora da pasta de trabalho. Agora eles pedem o seu OK, e comando com `*`, `;` ou `&` também. Já instalou? Atualize com `git pull`.
 - **v2.4**: cérebro pela assinatura: provedores `claude` (Claude Code) e `codex` (ChatGPT/Codex), sem chave de API e sem GPU.
 - **v2.3**: plugins pelo entry point `intelecto.plugins` (só os que você liga; nunca substituem ferramenta de fábrica). Primeiro: [painel-jarvis](https://github.com/inematds/painel-jarvis).
 - **v2.2**: medição (`python3 -m intelecto avaliar`): acerto, tempo, rodadas e tokens por cérebro, com `--comparar`.

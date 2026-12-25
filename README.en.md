@@ -39,7 +39,7 @@ python3 -m intelecto               # chat in the terminal
 | 4 | Brain | `provedores/` | Ollama (local), OpenRouter (cloud), `claude` or `codex` (your subscription, through the already logged-in CLI), or mock (tests). |
 | 5 | Memory | `memoria/store.py` | SQLite + FTS5 search, no duplicates, finds words without accents. |
 | 6 | Tools | `ferramentas/basicas.py` | Memory, read/write/list files (only in the workspace folder), run commands. |
-| 7 | Lock, approval, and vault | `seguranca/` | Read-only commands run; everything else requires approval; destructive commands are refused. Secrets are encrypted. Everything is logged for auditing. |
+| 7 | Lock, approval, and vault | `seguranca/` | A read-only command inside the workspace folder runs; everything else asks for your OK; destructive ones are refused. Secrets are encrypted. Everything is logged for auditing. |
 | 8 | Box | `seguranca/executor.py` | Runs commands in a Docker container without network access, with only the workspace folder. |
 
 ## Build your own: the grocery store and 5 ready-made examples
@@ -140,7 +140,7 @@ This kit helps you have a personal AI assistant on your computer that remembers 
 - **[Identity files](intelecto/identidade)**: store, in four texts you edit, the personality, the rules, your details, and the initial memories.
 - **[Memory](intelecto/memoria/store.py)**: stores facts on your computer, without repeating duplicates, and retrieves the ones that match your question.
 - **[File tools and plugins](intelecto/ferramentas)**: read, write, and list files only in the workspace; plugins (extras installed separately) are included if you turn them on.
-- **[Guardrail, approval, and log](intelecto/seguranca/trava.py)**: allows commands that only read, asks for your approval for the others, refuses the destructive ones it recognizes, and records every decision.
+- **[Guardrail, approval, and log](intelecto/seguranca/trava.py)**: allows read-only commands inside the workspace folder, asks for your OK on the others, refuses the destructive ones it recognizes, and logs every decision.
 - **[Vault and sandbox](intelecto/seguranca)**: encrypts your keys and, if you have Docker and turn the option on, runs each command in a disposable environment with no internet.
 
 **What's included**
@@ -219,6 +219,7 @@ Actual result on this machine: `.env` stayed out of the copy, `67 passed, 1 skip
 
 ## Versions
 
+- **v2.4.3** (December 25, 2026): stricter guardrail. Up to v2.4.2, some commands that looked read-only ran without asking, including ones that read files outside the workspace folder. Now they ask for your OK, and so does any command with `*`, `;`, or `&`. Already installed? Update with `git pull`.
 - **v2.4**: subscription-based brain: `claude` (Claude Code) and `codex` (ChatGPT/Codex) providers, with no API key or GPU.
 - **v2.3**: plugins via the `intelecto.plugins` entry point (only the ones you enable; they never replace built-in tools). First: [painel-jarvis](https://github.com/inematds/painel-jarvis).
 - **v2.2**: measurement (`python3 -m intelecto avaliar`): accuracy, time, rounds, and tokens per brain, with `--comparar`.

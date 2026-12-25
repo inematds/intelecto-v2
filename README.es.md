@@ -39,7 +39,7 @@ python3 -m intelecto               # conversa en la terminal
 | 4 | Cerebro | `provedores/` | Ollama (local), OpenRouter (nube), `claude` o `codex` (tu suscripción, mediante la CLI con sesión iniciada) o mock (pruebas). |
 | 5 | Memoria | `memoria/store.py` | SQLite + búsqueda FTS5, sin duplicados, encuentra aunque no uses tildes. |
 | 6 | Herramientas | `ferramentas/basicas.py` | Memoria, leer/guardar/listar archivos (solo en la carpeta de trabajo), ejecutar comandos. |
-| 7 | Bloqueo, aprobación y bóveda | `seguranca/` | Los comandos de solo lectura se ejecutan; el resto pide aprobación; los destructivos se rechazan. Secretos cifrados. Todo queda registrado en la auditoría. |
+| 7 | Bloqueo, aprobación y bóveda | `seguranca/` | El comando que solo lee, dentro de la carpeta de trabajo, se ejecuta; el resto pide OK; el destructivo se rechaza. Secretos cifrados. Todo queda registrado en la auditoría. |
 | 8 | Caja | `seguranca/executor.py` | Ejecuta comandos en un contenedor Docker sin red y solo con acceso a la carpeta de trabajo. |
 
 ## Arma el tuyo: el almacén y 5 ejemplos listos
@@ -140,7 +140,7 @@ Este kit te ayuda a tener un asistente de IA en tu computadora, que recuerda lo 
 - **[Fichas de identidad](intelecto/identidade)**: guardan, en cuatro textos que tú editas, la forma de ser, las reglas, tus datos y los recuerdos iniciales.
 - **[Memoria](intelecto/memoria/store.py)**: guarda datos en tu computadora, sin repetir los iguales, y busca los que coinciden con tu pregunta.
 - **[Herramientas de archivos y plugins](intelecto/ferramentas)**: leen, escriben y listan archivos solo en la carpeta de trabajo; los plugins (extras que se instalan aparte) se suman si los activas.
-- **[Bloqueo, aprobación y registro](intelecto/seguranca/trava.py)**: permite los comandos que solo leen, pide tu aprobación para los demás, rechaza los destructivos que reconoce y anota cada decisión.
+- **[Bloqueo, aprobación y registro](intelecto/seguranca/trava.py)**: permite el comando que solo lee dentro de la carpeta de trabajo, pide OK para los demás, rechaza los destructivos que reconoce y registra cada decisión.
 - **[Bóveda y caja aislada](intelecto/seguranca)**: cifra tus claves y, si tienes Docker y activas la opción, ejecuta cada comando en un entorno desechable sin internet.
 
 **Lo que viene incluido**
@@ -219,6 +219,7 @@ Resultado real en esta máquina: `.env` quedó fuera de la copia, `67 passed, 1 
 
 ## Versiones
 
+- **v2.4.3** (25/12/2026): bloqueo más estricto. Hasta la v2.4.2, algunos comandos que parecían de solo lectura se ejecutaban sin preguntar, incluso los que leían archivos fuera de la carpeta de trabajo. Ahora piden tu OK, y también los comandos con `*`, `;` o `&`. ¿Ya lo instalaste? Actualiza con `git pull`.
 - **v2.4**: cerebro mediante la suscripción: proveedores `claude` (Claude Code) y `codex` (ChatGPT/Codex), sin clave de API ni GPU.
 - **v2.3**: plugins mediante el punto de entrada `intelecto.plugins` (solo los que activas; nunca sustituyen una herramienta de fábrica). Primero: [painel-jarvis](https://github.com/inematds/painel-jarvis).
 - **v2.2**: medición (`python3 -m intelecto avaliar`): aciertos, tiempo, rondas y tokens por cerebro, con `--comparar`.

@@ -357,11 +357,11 @@
   <h2>Three outcomes for every command: <span class="amb">run, ask, or refuse</span></h2>
   <p class="sub">Before running any command, the guardrail checks what it does. The default is to ask: only read-only commands pass automatically.</p>
   <div class="grid g3">
-    <div class="card"><h3><span class="cls ok">run</span></h3><p>Commands that only look: list files, read text, check the date, or see how much disk space is available.</p></div>
-    <div class="card"><h3><span class="cls ask">ask</span></h3><p>Anything else: write, move, or delete a file, install something, or access the internet. It asks in the terminal or sends “/yes or /no” on Telegram.</p></div>
+    <div class="card"><h3><span class="cls ok">run</span></h3><p>Commands that only look, and only inside its workspace folder: listing files, reading a text file, checking the date, checking disk space.</p></div>
+    <div class="card"><h3><span class="cls ask">ask</span></h3><p>Anything else: writing, moving, or deleting a file, installing, accessing the internet, reading anything outside the workspace folder. It asks in the terminal or sends “/yes or /no” on Telegram.</p></div>
     <div class="card"><h3><span class="cls no">refuse</span></h3><p>Destructive actions: erase the disk or your home folder, format a drive, shut down the computer, or download and run a script. Even with your approval.</p></div>
   </div>
-  <p>v1 only had a list of forbidden words: <strong>"rm -rf /"</strong> was blocked, but <strong>"rm -r -f /"</strong> got through. v2 understands both forms and 19 other tested variations, and anything outside the read-only list requires your approval. The list isn’t the only protection: use the sandbox for commands you don’t know.</p>
+  <p>v1 only had a list of forbidden words: <strong>"rm -rf /"</strong> was blocked, but <strong>"rm -r -f /"</strong> got through. v2 understands both forms and 39 other tested variations, and anything outside the read-only list requires your approval. The list isn’t the only protection: use the sandbox for commands you don’t know.</p>
 </div></section>
 
 <section id="funciona"><div class="wrap">
@@ -421,7 +421,7 @@
   <p class="sub">Tested on 11/12/2026 on a Linux computer. Anything not tested live is stated here.</p>
   <div class="tabwrap"><table class="tab">
     <tr><th>Part</th><th>How it was tested</th></tr>
-    <tr><td>Loop, memory, tools, guardrail, approval, vault, and audit log</td><td>131 automated tests, all passing</td></tr>
+    <tr><td>Loop, memory, tools, guardrail, approval, vault, and audit log</td><td>230 automated tests, all passing</td></tr>
     <tr><td>Local AI (Ollama)</td><td>Live with the qwen3.6 model: it saved “my name is Nei and I live in Porto Alegre” and, in a new conversation, replied “Your name is Nei and you live in Porto Alegre.” With llama3.2 (a small model), it rarely uses the tools on its own, but since version 2.0.1 anything starting with "lembre que" (remember that) is saved directly, and it also remembered the name and city.</td></tr>
     <tr><td>Sandbox (command in a container)</td><td>Live: it can only see the workspace folder, can’t see your terminal’s environment variables, and has no internet access</td></tr>
     <tr><td>OpenRouter and Telegram</td><td>Against test servers on the same computer (format, key, owner filter, approval with /yes). <strong>Not tested live</strong>: they require your key and bot.</td></tr>
@@ -444,7 +444,7 @@
   <div class="grid g3">
     <div class="card"><h3>🐍 python3 -m intelecto</h3><p>A command-line interface with 8 subcommands: chat, demo, telegram, configure, vault, memory, audit, and check.</p></div>
     <div class="card"><h3>🗂️ ~/.intelecto2/</h3><p>Everything for the assistant lives in one folder: config, memory, identity, workspace, audit log, and vault. Change it with <code>INTELECTO_HOME</code>.</p></div>
-    <div class="card"><h3>✅ 131 tests</h3><p><code>python3 -m pytest -q</code>. No test calls a real API.</p></div>
+    <div class="card"><h3>✅ 230 tests</h3><p><code>python3 -m pytest -q</code>. No test calls a real API.</p></div>
   </div>
 </div></section>
 
@@ -497,7 +497,7 @@
 <li><div><strong>Identity files</strong><span>store, in four texts you edit, the personality, the rules, your details, and the initial memories.</span></div></li>
 <li><div><strong>Memory</strong><span>stores facts on your computer, without repeating duplicates, and retrieves the ones that match your question.</span></div></li>
 <li><div><strong>File tools and plugins</strong><span>read, write, and list files only in the workspace; plugins (extras installed separately) are included if you turn them on.</span></div></li>
-<li><div><strong>Guardrail, approval, and log</strong><span>allows commands that only read, asks for your approval for the others, refuses the destructive ones it recognizes, and records every decision.</span></div></li>
+<li><div><strong>Guardrail, approval, and log</strong><span>allows read-only commands inside the workspace folder, asks for your OK on the others, refuses the destructive ones it recognizes, and logs every decision.</span></div></li>
 <li><div><strong>Vault and sandbox</strong><span>encrypts your keys and, if you have Docker and turn the option on, runs each command in a disposable environment with no internet.</span></div></li>
 </ul>
 </div>

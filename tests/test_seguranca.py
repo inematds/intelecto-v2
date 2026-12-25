@@ -15,7 +15,9 @@ BLOQUEADOS = [
 ]
 LIVRES = ["ls", "ls -la", "cat notas.txt", "grep -n ideia notas.md", "pwd", "date", "df -h", "wc -l a.txt", "head -5 x | sort",
           "find . -name '*.md'", "find . -type f -mtime -7", "cat notas.txt | tr a-z A-Z | sort | uniq -c",
-          "grep -i 'a|b' notas.txt", "cat 'meu arquivo.txt'", "echo oi", "du -sh", "date -u", "tree -L 2", "cut -d, -f1 a.csv"]
+          "grep -i 'a|b' notas.txt", "cat 'meu arquivo.txt'", "echo oi", "du -sh", "date -u", "tree -L 2", "cut -d, -f1 a.csv",
+          'find . -name "*.txt"', 'grep -E "a|b" a.txt', "grep '\\bdef\\b' a.txt", "ls -A", "ls -ld sub", "sort -t, -k2 a.txt", "cut -d' ' -f1 a.txt",
+          "cut -d'|' -f2 a.txt", "date +%F", "find . -name a -o -name b", "grep sudo a.txt", "cat halt.txt", "grep -rn 'rm -rf /' .", "echo rm -rf /"]
 APROVAR_ = ["echo oi > a.txt", "python3 script.py", "rm velho.txt", "rm -rf ./build", "git push", "find . -delete",
             "pip install requests", "cat $(ls)", "mv a b", "bash -c 'ls'", "curl https://exemplo.com"]
 # Parecem leitura, mas executam, gravam, mostram senha ou leem fora da pasta (passavam direto até a 2.4.2).
@@ -25,8 +27,11 @@ PARECEM_LEITURA = [
     "sort -o notas.txt a.txt", "sort --output=x a.txt", "uniq a.txt b.txt", "tree -o saida.txt", "find . -fprintf x y", "find . -fls x",
     "grep -f /etc/passwd x", "grep -R x .", "wc --files0-from=/etc/passwd", "file -f lista", "tail -f x", "cat *", "ls ||touch x",
     "./ls", "/tmp/ls", "LS=1 ls", "ls | sh", "ls | xargs rm", "date -s 2020-01-01", "cat 'sem fim", "cat \"'\" $(id) \"'\"",
-    "cat 'a' \"$(id)\"", "echo $HOME", "ls\\\n x", "cat {a,b}", "grep x a.txt | tee b.txt"]
-BLOQUEADOS += ["env rm -rf /", "ls & rm -rf ~", "(rm -rf /)", "rm -rf //", "rm -rf '/'", "rm -rf ${HOME}/", "rm -rf /home/fulano", "doas ls", "nice rm -r /opt", ""]
+    "cat 'a' \"$(id)\"", "echo $HOME", "ls\\\n x", "cat {a,b}",
+    "find -- . -maxdepth 0 -exec printenv ';'", "find -- . -exec sh -c 'cat ../fora.txt' ';'", "find . -name -- -o -exec printenv ';'", "find -- -delete",
+    "find . -name x -exec id ';'", "find . '-delete'", "sort -- -o a.txt", "grep -A -- -f x", 'cat "$HOME/x"', 'cat "`id`"', 'echo "a" $(id)', "date +%F -s x", "grep x a.txt | tee b.txt"]
+BLOQUEADOS += ["env rm -rf /", "ls & rm -rf ~", "(rm -rf /)", "rm -rf //", "rm -rf '/'", "rm -rf ${HOME}/", "rm -rf /home/fulano", "doas ls", "nice rm -r /opt", "",
+               "rm -rf /home/fulano/*", "rm -rf ~/.*", "rm --rec /", "'r'm -rf /", "r\\m -rf /", 'rm -rf "${HOME:?}"', "rm -rf ~/..", "find / -delete", "find ~ -delete", "ls | sudo tee x"]
 
 
 @pytest.mark.parametrize("cmd", BLOQUEADOS)
